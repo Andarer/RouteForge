@@ -10,6 +10,10 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+concurrency:
+  group: routeforge-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
