@@ -57,7 +57,7 @@ object TimetableParser {
                 diagnostics += ParseDiagnostic(DiagnosticLevel.ERROR, lineNo, "Некорректное время отправления")
                 return@forEachIndexed
             }
-            val time = "%02d:%02d".format(hour, minute)
+            val time = hour.toString().padStart(2, '0') + ":" + minute.toString().padStart(2, '0')
             val trailing = cells[0].substring(timeMatch.range.last + 1).trim().trim('-', '–', '—', ' ')
             val secondCell = cells.getOrNull(1)?.trim().orEmpty()
             val secondCellIsNote = secondCell.startsWith("-") || secondCell.startsWith("–") || secondCell.startsWith("—")
