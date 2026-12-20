@@ -32,6 +32,10 @@ else:
             errors.append(f"App prototype does not appear to include route {route_id}")
     if "<script" not in html or "</html>" not in html.lower():
         errors.append("App prototype is not a complete HTML document")
+    if r"\\p{L}" in html or r"\\d" in html:
+        errors.append("Backup validator contains double-escaped regular-expression tokens")
+    if "appVersion:'1.1.1'" not in html or "RouteForge · версия 1.1.1" not in html:
+        errors.append("App prototype version metadata is out of date")
 
 
 asset = ROOT / "app" / "src" / "main" / "assets" / "index.html"
