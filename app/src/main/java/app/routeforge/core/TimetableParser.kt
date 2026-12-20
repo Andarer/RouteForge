@@ -59,8 +59,11 @@ object TimetableParser {
             }
             val time = "%02d:%02d".format(hour, minute)
             val trailing = cells[0].substring(timeMatch.range.last + 1).trim().trim('-', '–', '—', ' ')
-            val label = cells.getOrNull(1)?.takeIf { it.isNotBlank() }
-            val note = trailing.takeIf { it.isNotBlank() }
+            val secondCell = cells.getOrNull(1)?.trim().orEmpty()
+            val secondCellIsNote = secondCell.startsWith("-") || secondCell.startsWith("–") || secondCell.startsWith("—")
+            val label = secondCell.takeIf { it.isNotBlank() && !secondCellIsNote }
+            val cellNote = secondCell.takeIf { secondCellIsNote }?.trim('-', '–', '—', ' ')
+            val note = listOfNotNull(trailing.takeIf { it.isNotBlank() }, cellNote?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null }
             currentDepartures += Departure(time, label, note)
         }
         finishStop()
