@@ -1,0 +1,13 @@
+{
+  "name": "RouteForge — расписание транспорта",
+  "short_name": "RouteForge",
+  "description": "Офлайн-справочник расписаний транспорта",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#176b45",
+  "background_color": "#f3f6f3",
+  "icons": [{"src":"../assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
