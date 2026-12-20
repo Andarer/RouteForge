@@ -5,7 +5,7 @@
 - [ ] Android bundled HTML is byte-identical to app/index.html.
 - [ ] Backup validator and version marker are present.
 - [ ] Kotlin parser unit tests pass for 717, 729 and malformed times.
-- [ ] Debug and release APK assembly succeeds.
+- [ ] Debug and release APK assembly succeeds with `minSdk 21` and `targetSdk 35`.
 - [ ] APK artifact upload succeeds.
 
 ## Android smoke test
