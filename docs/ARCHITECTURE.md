@@ -43,7 +43,7 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.1.0)
+## Implemented native core (version 1.1.1)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - Deterministic Kotlin Markdown parser for route headings, stop headings and pipe-table schedules.
