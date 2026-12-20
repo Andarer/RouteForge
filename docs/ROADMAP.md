@@ -11,7 +11,7 @@
 - [x] Harden JSON restore validation, timetable input checks and WebView navigation.
 - [x] Add CI checks for Android asset parity and Gradle/AGP compatibility.
 - [ ] Test navigation and route views on Android Chromium and desktop.
-- [ ] Add parser fixtures for both source formats and malformed input.
+- [x] Add Kotlin parser fixtures for both route formats and malformed time input.
 - [ ] Verify backup round-trip, history rollback and import replacement behavior.
 - [ ] Add installable PWA manifest and service worker.
 - [ ] Improve Ukrainian localization and accessibility.
@@ -19,7 +19,7 @@
 ## Phase 2 — native Android MVP
 - [ ] Replace the interim WebView shell with a native Kotlin UI (Compose only if dependency compatibility permits; otherwise native Views for API 21).
 - [ ] Native SQLite/Room entities, DAOs and migration strategy (must retain API 21 compatibility).
-- [ ] Shared Kotlin Markdown parser with structured diagnostics and test fixtures.
+- [x] Add Kotlin Markdown parser with domain models and JVM unit tests.\n- [ ] Integrate the Kotlin parser into the native import workflow.
 - [ ] Timetable list, route detail, stop selection and service filters.
 - [ ] Search and nearest-departure calculation using device local time.
 - [ ] Favorites, import/edit, version history and JSON backup/restore.
