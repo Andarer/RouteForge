@@ -19,9 +19,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    buildTypes {
+    testOptions {\n        unitTests.isReturnDefaultValues = true\n    }\n    buildTypes {
         release {
             isMinifyEnabled = false
         }
     }
 }
+\ndependencies {\n    testImplementation("junit:junit:4.13.2")\n}\n
