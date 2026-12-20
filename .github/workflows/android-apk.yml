@@ -33,11 +33,11 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug and release APKs
-        run: gradle assembleDebug assembleRelease --no-daemon
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: RouteForge-Android-1.0.0
+          name: RouteForge-Android-1.1.0
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
