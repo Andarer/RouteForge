@@ -1,0 +1,63 @@
+package app.routeforge.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TimetableParserTest {
+    @Test
+    fun parsesRoute717AndKeepsVehicleNote() {
+        val source = """
+            # 🚌 Расписание маршрута 717: Новомосковск ↔ Новосёловка
+            > Последнее обновление данных: 25 апреля 2025 года, 16:20
+            ## ✉️ Новомосковск Пошта
+            | Время отправления |
+            |-------------------|
+            | 06:20 |
+            | 07:25 |   -   КЕ7043АР
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.isSuccessful)
+        val route = result.route
+        assertNotNull(route)
+        assertEquals("717", route!!.id)
+        assertEquals("Новомосковск ↔ Новосёловка", route.title)
+        assertEquals("06:20", route.stops.first().departures.first().time)
+        assertEquals("КЕ7043АР", route.stops.first().departures.last().note)
+    }
+
+    @Test
+    fun parsesRoute729ServiceLabelsWithoutInterpretingThem() {
+        val source = """
+            # 🚌 Расписание маршрута 729: Орловщина ↔ Новомосковск
+            ## 🛤️ Орловщина
+            | Время | Направление |
+            |-------|-------------|
+            | 5:50  | 1 |
+            | 6:30  | 740 |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.isSuccessful)
+        val departures = result.route!!.stops.single().departures
+        assertEquals("05:50", departures[0].time)
+        assertEquals("1", departures[0].serviceLabel)
+        assertEquals("740", departures[1].serviceLabel)
+    }
+
+    @Test
+    fun rejectsInvalidTime() {
+        val source = """
+            # Расписание маршрута 999: Тест
+            ## Остановка
+            | Время |
+            |-------|
+            | 25:61 |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.route == null)
+    }
+}
