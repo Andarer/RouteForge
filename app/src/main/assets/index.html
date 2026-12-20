@@ -40,13 +40,13 @@ const KEY='rf-data-v1';let state=read(),tab='home',rid='717',stop=0,filter='all'
 function read(){try{return Object.assign({routes:SEED,favs:[],theme:'light'},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{return{routes:SEED,favs:[],theme:'light'}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function say(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(window.__toast);window.__toast=setTimeout(()=>e.style.display='none',2200)}
+
 function times(s){return s.entries||s.times.split(',').map(x=>{let a=x.split('|');return{time:a[0],label:a[1]||'',note:s.notes?.[a[0]]||''}})}
 function route(id){return state.routes.find(x=>x.id===id)}
 function minute(t){let a=t.split(':').map(Number);return a[0]*60+a[1]}
 function now(){let d=new Date();return d.getHours()*60+d.getMinutes()}
 function nextAll(){let a=[];state.routes.forEach(r=>r.stops.forEach(s=>times(s).forEach(t=>{let d=minute(t.time)-now();if(d>=0)a.push({r:r,s:s,t:t,d:d})})));return a.sort((x,y)=>x.d-y.d)[0]}
-function card(r){let n=r.stops.reduce((v,s)=>v+times(s).length,0);return '<article class="routecard" data-route="'+r.id+'"><div class="route-num">'+r.id+'</div><div class="route-name">'+esc(r.title)+'</div><div class="route-detail">'+r.stops.length+' точки · '+n+' отправлений</div><span class="tag">Источник: '+r.updated+'</span></article>'}
+function card(r){let n=r.stops.reduce((v,s)=>v+times(s).length,0);return '<article class="routecard" data-route="'+r.id+'"><div class="route-num">'+r.id+'</div><div class="route-name">'+esc(r.title)+'</div><div class="route-detail">'+r.stops.length+' точки · '+n+' отправлений</div><span class="tag">Источник: '+esc(r.updated)+'</span></article>'}
 function home(){let n=nextAll();let next=n?'<div class="sectionhead"><h2>Ближайшее отправление</h2></div><div class="nextcard"><div class="next-time">'+n.t.time+'</div><div class="grow"><b>№'+n.r.id+' · '+esc(n.s.name)+'</b><div class="muted">'+(n.d===0?'Сейчас':'через '+n.d+' мин.')+(n.t.label?' · рейс '+n.t.label:'')+'</div></div><button class="btn secondary small" data-open="'+n.r.id+'" data-stop="'+n.r.stops.indexOf(n.s)+'">Открыть</button></div>':'<div class="notice">Сегодня больше нет запланированных отправлений.</div>';return '<section class="hero"><div class="eyebrow">Транспортный справочник</div><h1>Время отправления.<br>Всегда под рукой.</h1><p>Расписания доступны офлайн. Импортируйте Markdown и храните свою базу.</p><div class="pills"><span class="pill">● Offline-first</span><span class="pill">'+state.routes.length+' маршрута</span><span class="pill">Локальные данные</span></div></section><div class="search"><input id="q" placeholder="⌕  Найти маршрут или остановку" value="'+esc(query)+'"></div>'+next+'<div class="sectionhead"><h2>Маршруты</h2></div><div class="routegrid">'+state.routes.map(card).join('')+'</div><div class="footer">Данные отражают источники, но не подтверждают фактическое выполнение рейса сегодня.</div>'}
 function list(){let q=query.toLowerCase();let rs=state.routes.filter(r=>(r.id+' '+r.title+' '+r.stops.map(s=>s.name).join(' ')).toLowerCase().includes(q));return '<div class="sectionhead"><h2>Все маршруты</h2><span class="muted">'+rs.length+'</span></div><div class="search"><input id="q" placeholder="Поиск маршрута или остановки" value="'+esc(query)+'"></div><div class="routegrid">'+(rs.map(card).join('')||'<div class="empty">Ничего не найдено</div>')+'</div>'}
 function detail(r){let s=r.stops[stop]||r.stops[0];let a=times(s);let labels=[...new Set(a.map(t=>t.label).filter(Boolean))];let b=a.filter(t=>filter==='all'||t.label===filter);let nx=b.find(t=>minute(t.time)>=now());let stopHtml=r.stops.map((x,i)=>'<button data-stop="'+i+'" class="'+(i===stop?'active':'')+'">'+esc(x.name)+'</button>').join('');let filterHtml=labels.length?'<div class="filters"><button data-filter="all" class="'+(filter==='all'?'active':'')+'">Все</button>'+labels.map(l=>'<button data-filter="'+l+'" class="'+(filter===l?'active':'')+'">'+l+'</button>').join('')+'</div>':'';let departures=b.map(t=>'<div class="departure '+(minute(t.time)<now()?'past':'')+(nx===t?' next':'')+'"><strong>'+t.time+'</strong>'+(t.label?'<small>Рейс '+t.label+'</small>':'')+(t.note?'<small>'+esc(t.note)+'</small>':'')+'</div>').join('');let next=nx?'<div class="nextcard"><div class="next-time">'+nx.time+'</div><div class="grow"><b>Следующее отправление</b><div class="muted">через '+(minute(nx.time)-now())+' мин. '+(nx.label?'· рейс '+nx.label:'')+'</div></div></div>':'<div class="notice">Больше нет отправлений на сегодня по фильтру.</div>';return '<div class="routehead"><button class="back" id="back">‹</button><div class="grow"><h1>Маршрут №'+r.id+'</h1><div class="muted">'+esc(r.title)+'</div></div><button class="iconbtn" id="fav">'+(state.favs.includes(r.id)?'♥':'♡')+'</button></div><div class="notice">Источник обновлён '+r.updated+'. Это не дата подтверждения актуальности.</div>'+(r.warning?'<div class="notice warning">⚠ '+esc(r.warning)+'</div>':'')+'<div class="sectionhead"><h2>Точка отправления</h2></div><div class="stoplist">'+stopHtml+'</div><div class="sectionhead"><h2>Расписание</h2><span class="muted">'+b.length+' рейсов</span></div>'+filterHtml+next+'<div class="departuregrid">'+departures+'</div><div class="footer">Дни работы и время прибытия в исходном документе не указаны.</div>'}
@@ -62,7 +62,30 @@ function parse(md,name){let h=md.match(/^#.*?(?:маршрут|route)\s*(?:№|#
 async function importMd(){let f=document.getElementById('md').files[0];if(!f)return say('Выберите .md файл');try{let p=parse(await f.text(),f.name);state.routes=state.routes.filter(x=>x.id!==p.id).concat([p]);save();document.getElementById('msg').textContent='№'+p.id+': '+p.stops.length+' точек';say('Расписание импортировано')}catch(e){document.getElementById('msg').textContent=e.message}}
 function download(data,name,type){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([data],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function backup(){download(JSON.stringify(state,null,2),'routeforge-backup.json','application/json');say('Резервная копия сохранена')}
-async function restore(e){let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.routes))throw Error();if(confirm('Заменить текущие данные?')){state=x;save();applyTheme();render();say('Данные восстановлены')}}catch(e){say('Некорректный файл резервной копии')}}
+function validateBackup(x){
+ if(!x||typeof x!=='object'||!Array.isArray(x.routes)||x.routes.length>500)throw Error('Некорректный список маршрутов');
+ const routes=x.routes.map(r=>{
+  if(!r||typeof r!=='object')throw Error('Некорректный маршрут');
+  const id=String(r.id??'').trim(),title=String(r.title??'').trim();
+  if(!/^[\\p{L}\\d_-]{1,24}$/u.test(id)||!title||title.length>160||!Array.isArray(r.stops)||r.stops.length>300)throw Error('Некорректные данные маршрута');
+  const stops=r.stops.map(st=>{
+   if(!st||typeof st!=='object'||!String(st.name??'').trim()||String(st.name).length>160)throw Error('Некорректная остановка');
+   let entries=Array.isArray(st.entries)?st.entries:(typeof st.times==='string'?st.times.split(',').map(v=>{const p=v.split('|');return{time:p[0],label:p[1]||''}}):[]);
+   if(entries.length>2000)throw Error('Слишком много отправлений');
+   entries=entries.map(v=>{
+    const time=String(v.time??'').trim(),label=String(v.label??'').trim(),note=String(v.note??'').trim();
+    if(!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time)||label.length>60||note.length>120)throw Error('Некорректное время или подпись рейса');
+    return{time,label,note};
+   });
+   if(!entries.length)throw Error('Остановка без времени отправления');
+   return{name:String(st.name).trim(),entries};
+  });
+  return{id,title,updated:String(r.updated??'Не указано').slice(0,40),warning:String(r.warning??'').slice(0,500),stops};
+ });
+ const ids=new Set(routes.map(r=>r.id));
+ return{routes,favs:Array.isArray(x.favs)?x.favs.map(String).filter(id=>ids.has(id)):[],theme:['light','dark','system'].includes(x.theme)?x.theme:'light'};
+}
+async function restore(e){let f=e.target.files[0];if(!f)return;try{if(f.size>5*1024*1024)throw Error('Файл слишком большой');const x=validateBackup(JSON.parse(await f.text()));if(confirm('Заменить текущие данные?')){state=x;save();applyTheme();render();say('Данные восстановлены')}}catch(err){say(err.message||'Некорректный файл резервной копии')}finally{e.target.value=''}}
 function say(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(window.__toast);window.__toast=setTimeout(()=>e.style.display='none',2200)}
 applyTheme();render();setInterval(()=>{if(tab==='home'||tab==='detail')render()},30000);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></main></body></html>
