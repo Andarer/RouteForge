@@ -22,7 +22,10 @@ Then open `http://localhost:8080/app/`.
 - Departure boards, nearest departures, stop selection and service filters.
 - Markdown import, JSON backup/restore and local persistence.
 - Light/dark themes and a basic installable PWA shell.
-- Source Markdown documents and architecture/product documentation.\n- Native Kotlin timetable models and a deterministic Markdown parser with JVM unit tests.\n- Versioned JSON backups with validation and duplicate-route checks.\n- Android 5.0+ compatibility target; Java/Kotlin bytecode targets aligned to JVM 17.
+- Source Markdown documents and architecture/product documentation.
+- Native Kotlin timetable models and a deterministic Markdown parser with JVM unit tests.
+- Versioned JSON backups with validation and duplicate-route checks.
+- Android 5.0+ compatibility target; Java/Kotlin bytecode targets aligned to JVM 17.
 
 ## Principles
 
