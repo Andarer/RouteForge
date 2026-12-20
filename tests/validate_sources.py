@@ -33,6 +33,32 @@ else:
     if "<script" not in html or "</html>" not in html.lower():
         errors.append("App prototype is not a complete HTML document")
 
+
+asset = ROOT / "app" / "src" / "main" / "assets" / "index.html"
+if app.exists() and asset.exists():
+    if app.read_bytes() != asset.read_bytes():
+        errors.append("Android bundled HTML is out of sync with app/index.html")
+if app.exists():
+    html = app.read_text(encoding="utf-8")
+    for required in ("function validateBackup", "application/json", "serviceWorker"):
+        if required not in html:
+            errors.append(f"App prototype missing expected capability: {required}")
+
+android_files = (
+    ROOT / "app" / "src" / "main" / "AndroidManifest.xml",
+    ROOT / "app" / "src" / "main" / "java" / "app" / "routeforge" / "MainActivity.kt",
+    ROOT / "app" / "build.gradle.kts",
+)
+for path in android_files:
+    if not path.exists():
+        errors.append(f"Missing Android build file: {path.relative_to(ROOT)}")
+
+workflow = ROOT / ".github" / "workflows" / "android-apk.yml"
+if workflow.exists():
+    config = workflow.read_text(encoding="utf-8")
+    if "gradle-version: '8.9'" not in config:
+        errors.append("Android workflow must pin Gradle 8.9 for AGP 8.7.3")
+
 if errors:
     print("Source validation failed:")
     for error in errors:
