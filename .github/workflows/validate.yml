@@ -22,3 +22,5 @@ jobs:
           python-version: '3.x'
       - name: Validate bundled schedules and prototype
         run: python tests/validate_sources.py
+      - name: Check application JavaScript syntax
+        run: python tests/check_app_js.py
