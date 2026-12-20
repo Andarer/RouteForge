@@ -19,7 +19,8 @@
 ## Phase 2 — native Android MVP
 - [ ] Replace the interim WebView shell with a native Kotlin UI (Compose only if dependency compatibility permits; otherwise native Views for API 21).
 - [ ] Native SQLite/Room entities, DAOs and migration strategy (must retain API 21 compatibility).
-- [x] Add Kotlin Markdown parser with domain models and JVM unit tests.\n- [ ] Integrate the Kotlin parser into the native import workflow.
+- [x] Add Kotlin Markdown parser with domain models and JVM unit tests.
+- [ ] Integrate the Kotlin parser into the native import workflow.
 - [ ] Timetable list, route detail, stop selection and service filters.
 - [ ] Search and nearest-departure calculation using device local time.
 - [ ] Favorites, import/edit, version history and JSON backup/restore.
