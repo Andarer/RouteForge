@@ -67,14 +67,14 @@ function validateBackup(x){
  const routes=x.routes.map(r=>{
   if(!r||typeof r!=='object')throw Error('Некорректный маршрут');
   const id=String(r.id??'').trim(),title=String(r.title??'').trim();
-  if(!/^[\\p{L}\\d_-]{1,24}$/u.test(id)||!title||title.length>160||!Array.isArray(r.stops)||r.stops.length>300)throw Error('Некорректные данные маршрута');
+  if(!/^[\p{L}\d_-]{1,24}$/u.test(id)||!title||title.length>160||!Array.isArray(r.stops)||r.stops.length>300)throw Error('Некорректные данные маршрута');
   const stops=r.stops.map(st=>{
    if(!st||typeof st!=='object'||!String(st.name??'').trim()||String(st.name).length>160)throw Error('Некорректная остановка');
    let entries=Array.isArray(st.entries)?st.entries:(typeof st.times==='string'?st.times.split(',').map(v=>{const p=v.split('|');return{time:p[0],label:p[1]||''}}):[]);
    if(entries.length>2000)throw Error('Слишком много отправлений');
    entries=entries.map(v=>{
     const time=String(v.time??'').trim(),label=String(v.label??'').trim(),note=String(v.note??'').trim();
-    if(!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time)||label.length>60||note.length>120)throw Error('Некорректное время или подпись рейса');
+    if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||label.length>60||note.length>120)throw Error('Некорректное время или подпись рейса');
     return{time,label,note};
    });
    if(!entries.length)throw Error('Остановка без времени отправления');
