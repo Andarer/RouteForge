@@ -59,6 +59,25 @@ if workflow.exists():
     if "gradle-version: '8.9'" not in config:
         errors.append("Android workflow must pin Gradle 8.9 for AGP 8.7.3")
 
+
+parser = ROOT / "app" / "src" / "main" / "java" / "app" / "routeforge" / "core" / "TimetableParser.kt"
+models = ROOT / "app" / "src" / "main" / "java" / "app" / "routeforge" / "core" / "TimetableModels.kt"
+parser_test = ROOT / "app" / "src" / "test" / "java" / "app" / "routeforge" / "core" / "TimetableParserTest.kt"
+for path in (parser, models, parser_test):
+    if not path.exists():
+        errors.append(f"Missing native core/test file: {path.relative_to(ROOT)}")
+
+gradle_file = ROOT / "app" / "build.gradle.kts"
+if gradle_file.exists():
+    gradle = gradle_file.read_text(encoding="utf-8")
+    for required in ('versionCode = 2', 'versionName = "1.1.0"', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+        if required not in gradle:
+            errors.append(f"Android Gradle config missing: {required}")
+
+android_workflow = ROOT / ".github" / "workflows" / "android-apk.yml"
+if android_workflow.exists() and "testDebugUnitTest" not in android_workflow.read_text(encoding="utf-8"):
+    errors.append("Android CI must run Kotlin unit tests before assembling APKs")
+
 if errors:
     print("Source validation failed:")
     for error in errors:
