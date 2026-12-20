@@ -1,0 +1,58 @@
+# RouteForge architecture
+
+## Target native architecture
+
+```
+Jetpack Compose UI
+       ↓ events / state
+ViewModels (StateFlow)
+       ↓ use cases
+Repository (single data coordination boundary)
+       ├── Local source: Room / SQLite (authoritative)
+       └── Remote source: GitHub/GitLab raw files + manifest (optional)
+
+Background work: WorkManager
+Markdown import: parser → normalized model → validation → transaction
+```
+
+## Local-first data flow
+- Reads always come from Room first; network is never required to render a route.
+- Successful imports/edits are validated and committed locally in one database transaction.
+- Remote sync fetches a manifest and source files, verifies hashes, parses into a staging model, then applies atomically.
+- Keep local edits and imported upstream versions distinguishable. Never silently discard a local edit.
+- Use WorkManager for durable Android background sync; notifications should be implemented natively.
+
+## Core entities
+- `Route`: stable ID, public number/code, display title, origin/destination labels, source metadata.
+- `Stop`: stable ID, route ID, sequence/order, name, optional coordinates.
+- `Departure`: stable ID, stop ID, local departure time, direction/service label, optional vehicle note, calendar rule.
+- `CalendarRule`: known operating days/date exceptions; nullable/unknown when source does not specify them.
+- `SourceDocument`: filename, raw Markdown, stated update date, import timestamp, content hash.
+- `TimetableVersion`: route ID, version ID, timestamp, source, snapshot and change summary.
+- `Favorite`, `Reminder`, `SyncState`.
+
+Do not force a 729 service label into a direction enum: preserve raw labels (`1`, `2`, `740`) until their semantics are confirmed. Preserve route 717 vehicle-registration notes separately from departure time.
+
+## Markdown parser
+1. Normalize line endings and Unicode whitespace.
+2. Identify route number/title from heading; require explicit route ID.
+3. Identify stop sections from headings; keep original stop names.
+4. Parse Markdown tables using header aliases (Время, Время отправления, Направление).
+5. Accept HH:mm and H:mm; reject invalid times.
+6. Preserve additional columns and inline notes (for example vehicle registration).
+7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
+8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
+
+## Synchronization contract
+A repository may publish `routeforge-manifest.json` with schema version, generated timestamp, and documents containing stable route ID, relative path, SHA-256 and declared update date. Fetch HTTPS only. Verify path constraints and hashes before parsing. Do not execute downloaded content. Apply updates only after selected files validate.
+
+## Security
+- No embedded personal access tokens or secrets in HTML or repository.
+- Use least-privilege GitHub tokens in native sync.
+- HTTPS only for remote manifests.
+- Treat Markdown/JSON as untrusted input; escape rendered text and never inject source HTML.
+- Validate imported JSON schema, file size and time values.
+- Keep backups user-controlled; clearing data requires confirmation.
+
+## Prototype boundary
+The browser app is a portable prototype. Browser storage/notifications vary by browser and deployment context. Browser timers are not a substitute for Android WorkManager/AlarmManager. Direct file:// storage behavior varies.
