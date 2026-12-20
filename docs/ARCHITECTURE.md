@@ -1,6 +1,6 @@
 # RouteForge architecture
 
-## Target native architecture
+## Target native architecture (target state)
 
 ```
 Jetpack Compose UI
