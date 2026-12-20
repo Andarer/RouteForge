@@ -5,7 +5,7 @@ package app.routeforge.core
  * It preserves service labels and annotations without assigning undocumented meaning.
  */
 object TimetableParser {
-    private val routeHeading = Regex("^#.*?(?:маршрут|route)\\s*(?:№|#)?\\s*(\\d+).*?$", RegexOption.IGNORE_CASE)
+    private val routeHeading = Regex("^#.*?(?:маршрут(?:а)?|route)\\s*(?:№|#)?\\s*(\\d+).*?$", RegexOption.IGNORE_CASE)
     private val timePattern = Regex("(?<!\\d)(\\d{1,2}):(\\d{2})(?!\\d)")
     private val updatePattern = Regex("(?:последнее обновление данных|обновлено)\\s*:\\s*\\**([^\\n*]+)", RegexOption.IGNORE_CASE)
 
