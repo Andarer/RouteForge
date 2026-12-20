@@ -70,7 +70,7 @@ for path in (parser, models, parser_test):
 gradle_file = ROOT / "app" / "build.gradle.kts"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    for required in ('versionCode = 2', 'versionName = "1.1.0"', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+    for required in ('versionCode = 3', 'versionName = "1.1.1"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
         if required not in gradle:
             errors.append(f"Android Gradle config missing: {required}")
 
