@@ -106,6 +106,34 @@ class TransitDatasetTest {
     }
 
     @Test
+    fun rejectsTimeTravelBetweenStopsAndArrivalAfterDeparture() {
+        val base = validDataset()
+        val trip = base.trips.single().copy(
+            stopTimes = listOf(
+                TransitStopTime("s-1", 1, "08:15:00", "08:20:00"),
+                TransitStopTime("s-2", 2, "08:10:00", "08:05:00")
+            )
+        )
+        val result = DatasetValidator.validate(base.copy(trips = listOf(trip)))
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("Прибытие позже отправления") })
+        assertTrue(result.errors.any { it.message.contains("раньше предыдущей остановки") })
+    }
+
+    @Test
+    fun rejectsDuplicateCalendarExceptions() {
+        val calendar = ServiceCalendar(
+            exceptions = listOf(
+                ServiceException("2026-12-25", false),
+                ServiceException("2026-12-25", true)
+            )
+        )
+        val result = DatasetValidator.validate(validDataset(calendar))
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("Повторяется дата исключения") })
+    }
+
+    @Test
     fun reportsDuplicateIdentifiers() {
         val base = validDataset()
         val result = DatasetValidator.validate(base.copy(routes = base.routes + base.routes))
