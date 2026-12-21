@@ -133,7 +133,7 @@ function setTheme(t){state.theme=t;save();applyTheme();render()}
 function applyTheme(){let t=state.theme==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):state.theme;document.documentElement.dataset.theme=t}
 document.getElementById('theme').onclick=()=>setTheme(state.theme==='dark'?'light':'dark');
 function parse(md,name){
- let h=md.match(/^#.*?(?:маршрут(?:а)?|route)\s*(?:№|#)?\s*(\d+).*$/im);
+ let h=md.match(/^#.*?(?:маршрут(?:а|у)?|route)\s*(?:№|#)?\s*(\d+).*$/im);
  if(!h)throw Error('Номер маршрута не найден в заголовке');
  let id=h[1];
  let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрута\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
