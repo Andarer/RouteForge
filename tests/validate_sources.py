@@ -34,7 +34,7 @@ else:
         errors.append("App prototype is not a complete HTML document")
     if r"\\p{L}" in html or r"\\d" in html:
         errors.append("Backup validator contains double-escaped regular-expression tokens")
-    if "appVersion:'1.7.0'" not in html or "RouteForge · версия 1.7.0" not in html:
+    if "appVersion:'1.8.0'" not in html or "RouteForge · версия 1.8.0" not in html:
         errors.append("App prototype version metadata is out of date")
     if r"}\\n.upcoming-list" in html:
         errors.append("App prototype contains a literal escaped newline in CSS")
@@ -48,7 +48,7 @@ if app.exists() and asset.exists():
         errors.append("Android bundled HTML is out of sync with app/index.html")
 if app.exists():
     html = app.read_text(encoding="utf-8")
-    for required in ("function validateBackup", "function minutesUntil", "function list()", "stop-result", "application/json", "serviceWorker", "следующий день по таблице", "rid=x.dataset.open", "f.size>5*1024*1024", "total>10000", "favStops", "recentStops", "function rememberStop", "Недавние остановки", "data-stop]:not([data-open])", "id=\"favStop\"", "data-fav-route"):
+    for required in ("function validateBackup", "function minutesUntil", "function list()", "stop-result", "application/json", "serviceWorker", "следующий день по таблице", "rid=x.dataset.open", "f.size>5*1024*1024", "total>10000", "favStops", "recentStops", "function rememberStop", "Недавние остановки", "data-stop]:not([data-open])", "id=\"favStop\"", "data-fav-route", "importedAt:new Date().toISOString()", "Дата в источнике:", "неверный формат времени, используйте ЧЧ:ММ"):
         if required not in html:
             errors.append(f"App prototype missing expected capability: {required}")
 
@@ -78,7 +78,7 @@ for path in (parser, models, parser_test):
 gradle_file = ROOT / "app" / "build.gradle.kts"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    for required in ('versionCode = 10', 'versionName = "1.7.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+    for required in ('versionCode = 11', 'versionName = "1.8.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
         if required not in gradle:
             errors.append(f"Android Gradle config missing: {required}")
 
