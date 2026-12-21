@@ -41,7 +41,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: RouteForge-Android-1.2.0
+          name: RouteForge-Android-1.3.0
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
