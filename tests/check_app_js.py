@@ -34,6 +34,15 @@ const valid = parse(`# Расписание маршрута 999: Тест
 | 6:05 | 1 |`, 'test.md');
 assert.equal(valid.stops[0].entries[0].time, '06:05');
 assert.equal(valid.updated, '12 мая 2026 года');
+const linked = parse(`# Расписание маршруту 995: Проверка
+> **Последнее обновление данных:** [25 апреля 2025 года, 16:20](#дата)
+## Остановка
+| Время | Примечание |
+|---|---|
+| 08:20 | - рейс --- уточнение |`, 'linked.md');
+assert.equal(linked.title, 'Проверка');
+assert.equal(linked.updated, '25 апреля 2025 года, 16:20');
+assert.equal(linked.stops[0].entries[0].note, 'рейс --- уточнение');
 assert.throws(() => parse(`# Расписание маршрута 998: Тест
 ## Остановка
 | Время |
