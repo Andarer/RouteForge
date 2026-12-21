@@ -5,6 +5,7 @@
 - [ ] Android bundled HTML is byte-identical to app/index.html.
 - [ ] Backup validator and version marker are present.
 - [ ] Kotlin parser unit tests pass for 717, 729 and malformed times.
+- [x] Native dataset validator tests cover duplicate IDs, orphan references, ordered stops, calendar dates/exceptions, coordinates, source hash format and GTFS times beyond midnight.
 - [ ] Debug and release APK assembly succeeds with `minSdk 21` and `targetSdk 35`.
 - [ ] APK artifact upload succeeds.
 - [ ] Markdown import tests reject malformed/out-of-range times, preserve annotations, and extract linked source dates.
