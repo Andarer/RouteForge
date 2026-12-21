@@ -12,8 +12,9 @@
 - [x] Add CI checks for Android asset parity and Gradle/AGP compatibility.
 - [ ] Test navigation and route views on Android Chromium and desktop.
 - [x] Add Kotlin parser fixtures for both route formats and malformed time input.
+- [x] Reject malformed Markdown import times and preserve source-stated update dates separately from import time.
 - [ ] Verify backup round-trip, history rollback and import replacement behavior.
-- [ ] Add installable PWA manifest and service worker.
+- [x] Add installable PWA manifest and service worker.
 - [ ] Improve Ukrainian localization and accessibility.
 
 ## Phase 2 — native Android MVP
