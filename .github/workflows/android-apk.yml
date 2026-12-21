@@ -32,6 +32,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Validate source data and Android asset parity
+        run: python tests/validate_sources.py
       - name: Validate application JavaScript syntax
         run: python tests/check_app_js.py
       - name: Run Kotlin tests and build APKs
