@@ -34,7 +34,7 @@ else:
         errors.append("App prototype is not a complete HTML document")
     if r"\\p{L}" in html or r"\\d" in html:
         errors.append("Backup validator contains double-escaped regular-expression tokens")
-    if "appVersion:'1.1.1'" not in html or "RouteForge · версия 1.1.1" not in html:
+    if "appVersion:'1.2.0'" not in html or "RouteForge · версия 1.2.0" not in html:
         errors.append("App prototype version metadata is out of date")
 
 
