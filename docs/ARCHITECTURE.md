@@ -43,9 +43,12 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.10.0)
+## Implemented native core (version 1.11.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
+- A normalized dataset model separates routes, stops, services, trips, ordered stop times and source provenance. `ServiceCalendar.operatingDays = null` means unknown, never "every day".
+- `DatasetValidator` checks stable identifiers, duplicate entities, foreign-key references, coordinate pairs/ranges, ISO calendar dates, duplicate exceptions, SHA-256 format, stop sequence order and GTFS service-day times (including values after midnight up to 47:59:59).
+- Dataset validation is platform-independent and has JVM tests. It is not yet connected to the WebView importer or a persistent database; no migration or live GTFS import is claimed.
 - Deterministic Kotlin Markdown parser for route headings, stop headings and pipe-table schedules.
 - Malformed time-like cells produce line-numbered errors; exact duplicate departures produce line-numbered warnings while preserving source rows. The WebView Markdown importer rejects malformed and out-of-range time values and keeps the date stated in the source separate from the local import timestamp, normalizes Markdown-linked dates, supports Russian heading inflections, and preserves notes containing table-like hyphens. Imported labels are escaped at rendering boundaries, and failed local-storage writes restore the last committed snapshot. Import and backup restore replace state transactionally.
 - Raw service labels are preserved; the parser does not assign meaning to `1`, `2` or `740`.
