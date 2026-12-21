@@ -159,7 +159,8 @@ function parse(md,name){
    let note=[trailing,/^[-–—]/.test(second)?second.replace(/^[-–—\s]+/,''):'' ].filter(Boolean).join(' · ').slice(0,120);
    entries.push({time:norm,label:second&&!/^[-–—]/.test(second)?second.slice(0,60):'',note:note});
   }
-  if(entries.length>2000)throw Error('Слишком много отправлений на остановке: '+name2);\n  if(entries.length)stops.push({name:name2,entries:entries});
+  if(entries.length>2000)throw Error('Слишком много отправлений на остановке: '+name2);
+  if(entries.length)stops.push({name:name2,entries:entries});
  }
  if(!stops.length)throw Error('Таблицы отправлений не найдены');
  if(stops.length>300)throw Error('Слишком много остановок (максимум 300)');
