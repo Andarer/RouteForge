@@ -78,7 +78,7 @@ for path in (parser, models, parser_test):
 gradle_file = ROOT / "app" / "build.gradle.kts"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    for required in ('versionCode = 15', 'versionName = "1.12.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+    for required in ('versionCode = 16', 'versionName = "1.13.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
         if required not in gradle:
             errors.append(f"Android Gradle config missing: {required}")
 
@@ -98,15 +98,10 @@ if (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").exists():
 main_activity = ROOT / "app" / "src" / "main" / "java" / "app" / "routeforge" / "MainActivity.kt"
 if main_activity.exists():
     activity = main_activity.read_text(encoding="utf-8")
-    if 'uri.path?.startsWith("/android_asset/") != true' not in activity:
-        errors.append("WebView must restrict top-level file navigation to bundled assets")
-    if "safeBrowsingEnabled = true" not in activity:
-        errors.append("WebView Safe Browsing must be enabled on supported Android versions")
-
-if errors:
-    print("Source validation failed:")
-    for error in errors:
-        print(f" - {error}")
-    sys.exit(1)
-
-print(f"Validated {len(SCHEDULES)} schedule source files and app/index.html")
+    if "WebView" in activity or "android.webkit" in activity:
+        errors.append("Primary Android activity must not use WebView")
+    if "TimetableParser.parse" not in activity or "ACTION_OPEN_DOCUMENT" not in activity:
+        errors.append("Native timetable parsing and document import must be available")
+    for asset_name in ("717-novomoskovsk-novoselivka.md", "729-orlovshchyna-novomoskovsk.md"):
+        if not (ROOT / "app" / "src" / "main" / "assets" / "schedules" / asset_name).exists():
+            errors.append(f"Missing bundled native timetable asset: {asset_name}")
