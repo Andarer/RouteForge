@@ -139,10 +139,12 @@ function parse(md,name){
  let id=h[1];
  if(!/^[\p{L}\d_-]{1,24}$/u.test(id))throw Error('Некорректный номер маршрута');
  let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
+ if(!title||title.length>160)throw Error('Название маршрута должно содержать не более 160 символов');
  let lines=md.replace(/\r/g,'').split('\n'),stops=[];
  for(let i=0;i<lines.length;i++){
   if(!/^##\s+/.test(lines[i]))continue;
   let name2=lines[i].replace(/^##\s+/,'').replace(/<[^>]*>/g,'').replace(/[✉️🛤️🏡🚏✈️]/gu,'').trim(),entries=[];
+  if(!name2||name2.length>160)throw Error('Строка '+(i+1)+': некорректное название остановки');
   for(let j=i+1;j<lines.length&&!/^##\s+/.test(lines[j]);j++){
    if(!/^\s*\|/.test(lines[j])||/^\s*\|\s*:?-{2,}/.test(lines[j]))continue;
    let parts=lines[j].split('|');if(!parts[0].trim())parts.shift();if(parts.length&&!parts[parts.length-1].trim())parts.pop();let c=parts.map(x=>x.trim()),cell=c[0]||'';
