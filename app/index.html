@@ -151,7 +151,9 @@ function parse(md,name){
    }
    let tm=match[1],norm=tm.padStart(5,'0');
    if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(norm))throw Error('Строка '+(j+1)+': некорректное время '+tm);
-   entries.push({time:norm,label:(c[1]||'').slice(0,60)});
+   let second=(c[1]||'').trim(),trailing=cell.slice(match[0].length).trim().replace(/^[-–—\s]+/,'');
+   let note=[trailing,/^[-–—]/.test(second)?second.replace(/^[-–—\s]+/,''):'' ].filter(Boolean).join(' · ').slice(0,120);
+   entries.push({time:norm,label:second&&!/^[-–—]/.test(second)?second.slice(0,60):'',note:note});
   }
   if(entries.length)stops.push({name:name2,entries:entries});
  }
@@ -160,7 +162,8 @@ function parse(md,name){
  let total=stops.reduce((n,s)=>n+s.entries.length,0);
  if(total>10000)throw Error('Слишком много отправлений (максимум 10 000)');
  let sourceDate=md.match(/(?:последнее обновление данных|обновлено)\s*:\s*\**([^\n*]+)/i);
- return{id:id,title:title,updated:sourceDate?sourceDate[1].trim().slice(0,40):'Не указано',importedAt:new Date().toISOString(),stops:stops,source:name};
+ let sourceValue=sourceDate?sourceDate[1].trim().replace(/^\[([^\]]+)\]\([^)]*\)$/,'$1').replace(/^\*+|\*+$/g,'').trim():'Не указано';
+ return{id:id,title:title,updated:sourceValue.slice(0,40),importedAt:new Date().toISOString(),stops:stops,source:name};
 }
 async function importMd(){let f=document.getElementById('md').files[0];if(!f)return say('Выберите .md файл');try{if(f.size>5*1024*1024)throw Error('Файл слишком большой (максимум 5 МБ)');let p=parse(await f.text(),f.name);state.routes=state.routes.filter(x=>x.id!==p.id).concat([p]);save();document.getElementById('msg').textContent='№'+p.id+': '+p.stops.length+' точек';say('Расписание импортировано')}catch(e){document.getElementById('msg').textContent=e.message}}
 function download(data,name,type){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([data],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
