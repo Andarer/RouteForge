@@ -77,6 +77,22 @@ class TimetableParserTest {
     }
 
     @Test
+    fun extractsDateFromMarkdownLink() {
+        val source = """
+            # Расписание маршрута 995: Проверка
+            > **Последнее обновление данных:** [25 апреля 2025 года, 16:20](#дата)
+            ## Остановка
+            | Время |
+            |-------|
+            | 08:10 |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.isSuccessful)
+        assertEquals("25 апреля 2025 года, 16:20", result.route!!.sourceUpdatedAt)
+    }
+
+    @Test
     fun preservesNotesContainingTripleHyphens() {
         val source = """
             # Расписание маршруту 996: Проверка
