@@ -16,6 +16,7 @@ security_expectations = {
     "local storage failures must roll back state": "state=validateBackup(JSON.parse(lastSaved))" in html,
     "failed imports must use transactional persistence": "persist({...state,routes:" in html,
     "failed backup restores must use transactional persistence": "if(!persist(x))return" in html,
+    "home screen must use a grammatical route count": "маршрутов</span>" in html,
 }
 for message, passed in security_expectations.items():
     if not passed:
