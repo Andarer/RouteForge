@@ -137,7 +137,7 @@ function parse(md,name){
  let h=md.match(/^#.*?(?:маршрут(?:а|у)?|route)\s*(?:№|#)?\s*(\d+).*$/im);
  if(!h)throw Error('Номер маршрута не найден в заголовке');
  let id=h[1];
- if(!/^[\\p{L}\\d_-]{1,24}$/u.test(id))throw Error('Некорректный номер маршрута');
+ if(!/^[\p{L}\d_-]{1,24}$/u.test(id))throw Error('Некорректный номер маршрута');
  let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
  let lines=md.replace(/\r/g,'').split('\n'),stops=[];
  for(let i=0;i<lines.length;i++){
