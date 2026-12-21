@@ -44,7 +44,8 @@ class TransitDatabase(context: Context) :
                 latitude REAL,
                 longitude REAL,
                 CHECK ((latitude IS NULL AND longitude IS NULL) OR
-                       (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+                       (latitude IS NOT NULL AND longitude IS NOT NULL AND
+                        latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
             )
         """.trimIndent())
         db.execSQL("""
@@ -180,6 +181,9 @@ class TransitDatabase(context: Context) :
     @Synchronized
     fun readDataset(): TransitDataset? {
         val db = readableDatabase
+        // Keep all table reads on one SQLite snapshot while another database instance may write.
+        db.beginTransactionNonExclusive()
+        try {
         val source = db.rawQuery(
             "SELECT file_name, source_updated_at, imported_at_epoch_millis, sha256 FROM source_documents WHERE id = 1",
             null
@@ -236,7 +240,12 @@ class TransitDatabase(context: Context) :
                 trips += TransitTrip(tripId, c.getString(1), c.getString(2), stopTimes)
             }
         }
-        return TransitDataset(source = source, routes = routes, stops = stops, services = services, trips = trips)
+        val dataset = TransitDataset(source = source, routes = routes, stops = stops, services = services, trips = trips)
+        db.setTransactionSuccessful()
+        return dataset
+        } finally {
+            db.endTransaction()
+        }
     }
 
     private fun ContentValues.putNullable(key: String, value: String?) {
