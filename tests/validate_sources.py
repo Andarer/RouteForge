@@ -36,6 +36,8 @@ else:
         errors.append("Backup validator contains double-escaped regular-expression tokens")
     if "appVersion:'1.4.0'" not in html or "RouteForge · версия 1.4.0" not in html:
         errors.append("App prototype version metadata is out of date")
+    if "}\\nfunction nextAll" in html:
+        errors.append("App prototype contains an escaped line break in the departure helper")
 
 
 asset = ROOT / "app" / "src" / "main" / "assets" / "index.html"
@@ -44,7 +46,7 @@ if app.exists() and asset.exists():
         errors.append("Android bundled HTML is out of sync with app/index.html")
 if app.exists():
     html = app.read_text(encoding="utf-8")
-    for required in ("function validateBackup", "application/json", "serviceWorker"):
+    for required in ("function validateBackup", "function minutesUntil", "function list()", "stop-result", "application/json", "serviceWorker"):
         if required not in html:
             errors.append(f"App prototype missing expected capability: {required}")
 
