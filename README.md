@@ -21,7 +21,7 @@ Then open `http://localhost:8080/app/`.
 - Route catalogue with routes 717 and 729.
 - Separate favorites for routes and individual stops, with direct navigation from the favorites screen.
 - A persistent, deduplicated history of the ten most recently opened stops, with one-tap return from the home screen and validated backup/restore.
-- Native Kotlin parser reports malformed time formats and warns about exact duplicate departures. Markdown import rejects malformed and out-of-range times with source line numbers, preserves departure annotations, supports common Russian route-heading forms, and extracts dates from Markdown links. Imported schedules preserve the source-stated date separately from the local import timestamp.
+- Native Kotlin parser reports malformed time formats and warns about exact duplicate departures. Markdown import rejects malformed and out-of-range times with source line numbers, preserves departure annotations, supports common Russian route-heading forms, and extracts dates from Markdown links. The Android WebView is restricted to bundled file navigation, Safe Browsing is enabled where supported, and no network permission is requested in the offline build. Imported schedules preserve the source-stated date separately from the local import timestamp.
 - Departure boards, nearest departures, stop selection and service filters.
 - Markdown import, JSON backup/restore and local persistence.
 - Passenger-first mobile layout with touch-friendly navigation, responsive cards, accessible focus states and reduced-motion support.
