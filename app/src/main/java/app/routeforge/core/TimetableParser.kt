@@ -6,7 +6,8 @@ package app.routeforge.core
  */
 object TimetableParser {
     private val routeHeading = Regex("^#.*?(?:маршрут(?:а)?|route)\\s*(?:№|#)?\\s*(\\d+).*?$", RegexOption.IGNORE_CASE)
-    private val timePattern = Regex("(?<!\\d)(\\d{1,2}):(\\d{2})(?!\\d)")
+    private val timePattern = Regex("^\\s*(\\d{1,2}):(\\d{2})(?=\\s|$|[-–—])")
+    private val malformedTimePattern = Regex("^\\s*\\d{1,2}:\\d+")
     private val updatePattern = Regex("(?:последнее обновление данных|обновлено)\\s*:\\s*\\**([^\\n*]+)", RegexOption.IGNORE_CASE)
 
     fun parse(markdown: String): ParseResult {
@@ -29,6 +30,7 @@ object TimetableParser {
         val stops = mutableListOf<Stop>()
         var currentName: String? = null
         var currentDepartures = mutableListOf<Departure>()
+        val currentDepartureKeys = mutableSetOf<String>()
 
         fun finishStop() {
             val name = currentName?.trim().orEmpty()
@@ -36,6 +38,7 @@ object TimetableParser {
                 stops += Stop(name, currentDepartures.toList())
             }
             currentDepartures = mutableListOf()
+            currentDepartureKeys.clear()
         }
 
         lines.forEachIndexed { index, raw ->
@@ -50,7 +53,13 @@ object TimetableParser {
             if (currentName == null || !line.startsWith("|") || line.contains("---")) return@forEachIndexed
             val cells = line.split('|').drop(1).dropLastWhile { it.isBlank() }.map { it.trim() }
             if (cells.isEmpty()) return@forEachIndexed
-            val timeMatch = timePattern.find(cells[0]) ?: return@forEachIndexed
+            val timeMatch = timePattern.find(cells[0])
+            if (timeMatch == null) {
+                if (malformedTimePattern.containsMatchIn(cells[0])) {
+                    diagnostics += ParseDiagnostic(DiagnosticLevel.ERROR, lineNo, "Неверный формат времени: используйте ЧЧ:ММ")
+                }
+                return@forEachIndexed
+            }
             val hour = timeMatch.groupValues[1].toIntOrNull()
             val minute = timeMatch.groupValues[2].toIntOrNull()
             if (hour == null || minute == null || hour !in 0..23 || minute !in 0..59) {
@@ -64,7 +73,12 @@ object TimetableParser {
             val label = secondCell.takeIf { it.isNotBlank() && !secondCellIsNote }
             val cellNote = secondCell.takeIf { secondCellIsNote }?.trim('-', '–', '—', ' ')
             val note = listOfNotNull(trailing.takeIf { it.isNotBlank() }, cellNote?.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null }
-            currentDepartures += Departure(time, label, note)
+            val departure = Departure(time, label, note)
+            val duplicateKey = listOf(time, label.orEmpty(), note.orEmpty()).joinToString("|")
+            if (!currentDepartureKeys.add(duplicateKey)) {
+                diagnostics += ParseDiagnostic(DiagnosticLevel.WARNING, lineNo, "Повторяется полностью одинаковое отправление $time")
+            }
+            currentDepartures += departure
         }
         finishStop()
 
