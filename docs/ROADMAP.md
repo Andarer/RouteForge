@@ -21,7 +21,9 @@
 - [ ] Replace the interim WebView shell with a native Kotlin UI (Compose only if dependency compatibility permits; otherwise native Views for API 21).
 - [x] Define normalized platform-independent Kotlin models for routes, stops, services, trips, stop times, calendar exceptions and source provenance.
 - [x] Add deterministic dataset integrity validation and JVM tests.
-- [ ] Native SQLite/Room entities, DAOs and migration strategy (must retain API 21 compatibility).
+- [x] Native SQLite schema and transactional dataset repository foundation (API 21 compatible).
+- [ ] Add explicit database migration framework and instrumented migration/rollback tests.
+- [ ] Connect validated imports to SQLite and preserve existing WebView data during one-time migration.
 - [x] Add Kotlin Markdown parser with domain models and JVM unit tests.
 - [ ] Integrate the Kotlin parser into the native import workflow.
 - [ ] Timetable list, route detail, stop selection and service filters.
