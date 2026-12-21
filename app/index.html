@@ -137,6 +137,7 @@ function parse(md,name){
  let h=md.match(/^#.*?(?:маршрут(?:а|у)?|route)\s*(?:№|#)?\s*(\d+).*$/im);
  if(!h)throw Error('Номер маршрута не найден в заголовке');
  let id=h[1];
+ if(!/^[\\p{L}\\d_-]{1,24}$/u.test(id))throw Error('Некорректный номер маршрута');
  let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
  let lines=md.replace(/\r/g,'').split('\n'),stops=[];
  for(let i=0;i<lines.length;i++){
@@ -156,7 +157,7 @@ function parse(md,name){
    let note=[trailing,/^[-–—]/.test(second)?second.replace(/^[-–—\s]+/,''):'' ].filter(Boolean).join(' · ').slice(0,120);
    entries.push({time:norm,label:second&&!/^[-–—]/.test(second)?second.slice(0,60):'',note:note});
   }
-  if(entries.length)stops.push({name:name2,entries:entries});
+  if(entries.length>2000)throw Error('Слишком много отправлений на остановке: '+name2);\n  if(entries.length)stops.push({name:name2,entries:entries});
  }
  if(!stops.length)throw Error('Таблицы отправлений не найдены');
  if(stops.length>300)throw Error('Слишком много остановок (максимум 300)');
@@ -166,7 +167,7 @@ function parse(md,name){
  let sourceValue=sourceDate?sourceDate[1].trim().replace(/^\[([^\]]+)\]\([^)]*\)$/,'$1').replace(/^\*+|\*+$/g,'').trim():'Не указано';
  return{id:id,title:title,updated:sourceValue.slice(0,40),importedAt:new Date().toISOString(),stops:stops,source:name};
 }
-async function importMd(){let f=document.getElementById('md').files[0];if(!f)return say('Выберите .md файл');try{if(f.size>5*1024*1024)throw Error('Файл слишком большой (максимум 5 МБ)');let p=parse(await f.text(),f.name);if(!persist({...state,routes:state.routes.filter(x=>x.id!==p.id).concat([p])}))return;document.getElementById('msg').textContent='№'+p.id+': '+p.stops.length+' точек';say('Расписание импортировано')}catch(e){document.getElementById('msg').textContent=e.message}}
+async function importMd(){let f=document.getElementById('md').files[0];if(!f)return say('Выберите .md файл');try{if(f.size>5*1024*1024)throw Error('Файл слишком большой (максимум 5 МБ)');let p=parse(await f.text(),f.name);if(!route(p.id)&&state.routes.length>=500)throw Error('Достигнут лимит: максимум 500 маршрутов');if(!persist({...state,routes:state.routes.filter(x=>x.id!==p.id).concat([p])}))return;document.getElementById('msg').textContent='№'+p.id+': '+p.stops.length+' точек';say('Расписание импортировано')}catch(e){document.getElementById('msg').textContent=e.message}}
 function download(data,name,type){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([data],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function backup(){download(JSON.stringify({...state,schemaVersion:1,appVersion:'1.10.0'},null,2),'routeforge-backup.json','application/json');say('Резервная копия сохранена')}
 function validateBackup(x){
