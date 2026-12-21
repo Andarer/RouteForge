@@ -51,14 +51,16 @@ RouteForge is an offline-first route discovery and journey planning platform. It
 
 ## Delivery stages
 
-### Passenger MVP — first usable slice (1.3.0)
+### Passenger MVP — first usable slice (1.4.0)
 - Refresh the mobile-first visual system with larger touch targets, adaptive cards and clearer hierarchy.
 - Keep route discovery, stop selection, favourites, timetable lookup and local import/export available in a compact navigation model.
-- Show the next five scheduled departures across saved routes and stops, calculated against the device's local clock.
+- Show the next five scheduled departures across saved routes and stops, including next-day departures after the final daily service.
+- Search stop names separately from route titles and open the exact matching stop timetable directly.
 - Distinguish timetable values from confirmed operating-day and live-service information.
 - Keep web prototype and Android-bundled asset byte-identical and validate this in CI.
 
 ### Foundation — current
+- Improve passenger discovery with stop-first search and next-day timetable continuity.
 - Preserve current route 717 and 729 source documents.
 - Stabilize parser and import validation.
 - Correct app version metadata and build artifact naming.
