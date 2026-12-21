@@ -59,6 +59,8 @@ A repository may publish `routeforge-manifest.json` with schema version, generat
 
 ## Security
 - No embedded personal access tokens or secrets in HTML or repository.
+- The Android shell blocks top-level navigation outside bundled `file:///android_asset/` resources and enables WebView Safe Browsing on supported Android versions.
+- The app currently requests no `INTERNET` permission; network synchronization must remain opt-in and must add a reviewed permission boundary when implemented.
 - Use least-privilege GitHub tokens in native sync.
 - HTTPS only for remote manifests.
 - Treat Markdown/JSON as untrusted input; escape rendered text and never inject source HTML.
