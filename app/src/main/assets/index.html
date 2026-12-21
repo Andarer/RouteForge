@@ -106,7 +106,7 @@ const SEED=[
 {name:'Самолёт — Почта',times:'06:40|1,07:00|740,07:25|1,08:10|2,08:40|740,09:10|1,09:50|2,10:15|740,10:35|1,11:15|2,11:35|740,11:55|1,12:40|2,13:25|1,14:10|2,14:35|740,15:00|1,15:45|2,16:20|740,16:50|1,18:00|2,19:40|1'}]}];
 const KEY='rf-data-v1';let state=read(),tab='home',rid='717',stop=0,filter='all',query='';
 function read(){try{const raw=localStorage.getItem(KEY);return raw?validateBackup(JSON.parse(raw)):{schemaVersion:1,routes:SEED,favs:[],favStops:[],recentStops:[],theme:'light'}}catch{return{schemaVersion:1,routes:SEED,favs:[],favStops:[],recentStops:[],theme:'light'}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){say('Не удалось сохранить данные: проверьте свободное место');return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function times(s){return s.entries||s.times.split(',').map(x=>{let a=x.split('|');return{time:a[0],label:a[1]||'',note:s.notes?.[a[0]]||''}})}
