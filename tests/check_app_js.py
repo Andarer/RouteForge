@@ -10,6 +10,17 @@ end = html.find("</script>", start)
 if start < 0 or end < 0:
     raise SystemExit("Could not locate the application script block")
 source = html[start + len("<script>"):end]
+security_expectations = {
+    "departure labels must be HTML-escaped": "Рейс '+esc(t.label)" in html,
+    "next departure labels must be HTML-escaped": "рейс '+esc(nx.label)" in html,
+    "local storage failures must roll back state": "state=validateBackup(JSON.parse(lastSaved))" in html,
+    "failed imports must use transactional persistence": "persist({...state,routes:" in html,
+    "failed backup restores must use transactional persistence": "if(!persist(x))return" in html,
+}
+for message, passed in security_expectations.items():
+    if not passed:
+        raise SystemExit("Security/regression check failed: " + message)
+print("Rendering and persistence regression checks: OK")
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
     handle.write(source)
     path = handle.name
