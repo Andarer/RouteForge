@@ -43,11 +43,11 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.7.0)
+## Implemented native core (version 1.8.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - Deterministic Kotlin Markdown parser for route headings, stop headings and pipe-table schedules.
-- Malformed time-like cells produce line-numbered errors; exact duplicate departures produce line-numbered warnings while preserving source rows.
+- Malformed time-like cells produce line-numbered errors; exact duplicate departures produce line-numbered warnings while preserving source rows. The WebView Markdown importer rejects malformed and out-of-range time values and keeps the date stated in the source separate from the local import timestamp.
 - Raw service labels are preserved; the parser does not assign meaning to `1`, `2` or `740`.
 - The WebView prototype stores route and stop favorites plus the ten most recently opened stops locally and includes them in validated JSON backups.
 - Vehicle annotations in a secondary table cell are retained as notes when prefixed by a dash.
