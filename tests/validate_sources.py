@@ -83,8 +83,25 @@ if gradle_file.exists():
             errors.append(f"Android Gradle config missing: {required}")
 
 android_workflow = ROOT / ".github" / "workflows" / "android-apk.yml"
-if android_workflow.exists() and "testDebugUnitTest" not in android_workflow.read_text(encoding="utf-8"):
-    errors.append("Android CI must run Kotlin unit tests before assembling APKs")
+if android_workflow.exists():
+    android_ci = android_workflow.read_text(encoding="utf-8")
+    if "testDebugUnitTest" not in android_ci:
+        errors.append("Android CI must run Kotlin unit tests before assembling APKs")
+    if "lintDebug" not in android_ci:
+        errors.append("Android CI must run Android lint before assembling APKs")
+if (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").exists():
+    manifest = (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
+    if 'android:usesCleartextTraffic="false"' not in manifest:
+        errors.append("Android manifest must disable cleartext traffic")
+    if "android.permission.INTERNET" in manifest:
+        errors.append("Offline-first app must not request network access without an approved sync feature")
+main_activity = ROOT / "app" / "src" / "main" / "java" / "app" / "routeforge" / "MainActivity.kt"
+if main_activity.exists():
+    activity = main_activity.read_text(encoding="utf-8")
+    if 'uri.path?.startsWith("/android_asset/") != true' not in activity:
+        errors.append("WebView must restrict top-level file navigation to bundled assets")
+    if "safeBrowsingEnabled = true" not in activity:
+        errors.append("WebView Safe Browsing must be enabled on supported Android versions")
 
 if errors:
     print("Source validation failed:")
