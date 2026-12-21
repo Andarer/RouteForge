@@ -134,7 +134,7 @@ function applyTheme(){let t=state.theme==='system'?(matchMedia('(prefers-color-s
 document.getElementById('theme').onclick=()=>setTheme(state.theme==='dark'?'light':'dark');
 function parse(md,name){
  let h=md.match(/^#.*?(?:маршрут(?:а|у)?|route)\s*(?:№|#)?\s*(\d+).*$/im);
- if(!h)throw Error('Номер маршрут(?:а|у)? не найден в заголовке');
+ if(!h)throw Error('Номер маршрута не найден в заголовке');
  let id=h[1];
  let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
  let lines=md.replace(/\r/g,'').split('\n'),stops=[];
@@ -174,7 +174,7 @@ function validateBackup(x){
  const routes=x.routes.map(r=>{
   if(!r||typeof r!=='object')throw Error('Некорректный маршрут');
   const id=String(r.id??'').trim(),title=String(r.title??'').trim();
-  if(!/^[\p{L}\d_-]{1,24}$/u.test(id)||seen.has(id)||!title||title.length>160||!Array.isArray(r.stops)||r.stops.length<1||r.stops.length>300)throw Error('Некорректные данные маршрут(?:а|у)?');
+  if(!/^[\p{L}\d_-]{1,24}$/u.test(id)||seen.has(id)||!title||title.length>160||!Array.isArray(r.stops)||r.stops.length<1||r.stops.length>300)throw Error('Некорректные данные маршрутов');
   seen.add(id);
   const stops=r.stops.map(st=>{
    if(!st||typeof st!=='object'||!String(st.name??'').trim()||String(st.name).length>160)throw Error('Некорректная остановка');
