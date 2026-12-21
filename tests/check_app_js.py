@@ -58,6 +58,18 @@ assert.equal(parse(`# Расписание маршрута 996: Тест
 | Время |
 |---|
 | 08:10 |`, 'no-date.md').updated, 'Не указано');
+const fs = require('node:fs');
+const route717 = parse(fs.readFileSync('data/schedules/717-novomoskovsk-novoselivka.md', 'utf8'), '717.md');
+const route729 = parse(fs.readFileSync('data/schedules/729-orlovshchyna-novomoskovsk.md', 'utf8'), '729.md');
+assert.equal(route717.id, '717');
+assert.equal(route717.stops.length, 3);
+assert.equal(route717.updated, '25 апреля 2025 года, 16:20');
+assert.equal(route717.stops[1].entries.find(x => x.time === '07:25').note, 'КЕ7043АР');
+assert.equal(route729.id, '729');
+assert.equal(route729.stops.length, 3);
+assert.equal(route729.stops[0].entries[0].time, '05:50');
+assert.equal(route729.stops[0].entries[0].label, '1');
+console.log('Real timetable import fixtures: OK');
 console.log('Markdown import parser tests: OK');
 """
     test_path = path + ".test.js"
