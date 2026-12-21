@@ -41,6 +41,8 @@ jobs:
         run: python tests/validate_sources.py
       - name: Validate application JavaScript syntax
         run: python tests/check_app_js.py
+      - name: Run Android lint
+        run: gradle lintDebug --no-daemon
       - name: Run Kotlin tests and build APKs
         run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
       - name: Upload APKs
