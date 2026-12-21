@@ -1,6 +1,6 @@
 # RouteForge architecture
 
-## Target native architecture (target state)
+## Target architecture (long-term)
 
 ```
 Jetpack Compose UI
@@ -43,7 +43,7 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.12.0)
+## Implemented native core and passenger UI (version 1.13.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - A normalized dataset model separates routes, stops, services, trips, ordered stop times and source provenance. `ServiceCalendar.operatingDays = null` means unknown, never "every day".
@@ -55,7 +55,7 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 - The WebView prototype stores route and stop favorites plus the ten most recently opened stops locally and includes them in validated JSON backups.
 - Vehicle annotations in a secondary table cell are retained as notes when prefixed by a dash.
 - JVM unit tests cover the route 717 format, route 729 labels and invalid time values.
-- The current Android screen is still the bundled WebView interface, now using the passenger-first responsive 1.3.0 experience with a five-item upcoming-departure board, stop-name search and next-day table-time handling. Native UI, persistence and parser integration remain planned work.
+- The Android launcher now renders a native Kotlin Views interface: route catalogue, route/stop search, stop selector, departure rows, favorites and Markdown document picker. The WebView is not the primary Android renderer. The HTML/PWA remains an independent browser client. The native UI currently persists imported Markdown and favorites in private SharedPreferences; SQLite wiring, localStorage migration, backup/restore and device-level UI testing remain incomplete.
 
 ## Synchronization contract
 A repository may publish `routeforge-manifest.json` with schema version, generated timestamp, and documents containing stable route ID, relative path, SHA-256 and declared update date. Fetch HTTPS only. Verify path constraints and hashes before parsing. Do not execute downloaded content. Apply updates only after selected files validate.
@@ -74,7 +74,7 @@ A repository may publish `routeforge-manifest.json` with schema version, generat
 The browser app is a portable prototype. Browser storage/notifications vary by browser and deployment context. Browser timers are not a substitute for Android WorkManager/AlarmManager. Direct file:// storage behavior varies.
 
 
-## SQLite persistence foundation (version 1.12.0)
+## SQLite persistence foundation (version 1.12.0; not yet connected to native UI)
 
 - `TransitDatabase` creates a normalized SQLite schema for source documents, routes, stops, services, service exceptions, trips and ordered stop times.
 - Foreign keys, uniqueness constraints and indexes protect relationships and common lookups.

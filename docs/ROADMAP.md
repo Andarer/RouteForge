@@ -18,17 +18,17 @@
 - [ ] Improve Ukrainian localization and accessibility.
 
 ## Phase 2 — native Android MVP
-- [ ] Replace the interim WebView shell with a native Kotlin UI (Compose only if dependency compatibility permits; otherwise native Views for API 21).
+- [x] Replace the Android launcher WebView shell with a native Kotlin Views interface (API 21 compatible).
 - [x] Define normalized platform-independent Kotlin models for routes, stops, services, trips, stop times, calendar exceptions and source provenance.
 - [x] Add deterministic dataset integrity validation and JVM tests.
 - [x] Native SQLite schema and transactional dataset repository foundation (API 21 compatible).
 - [ ] Add explicit database migration framework and instrumented migration/rollback tests.
 - [ ] Connect validated imports to SQLite and preserve existing WebView data during one-time migration.
 - [x] Add Kotlin Markdown parser with domain models and JVM unit tests.
-- [ ] Integrate the Kotlin parser into the native import workflow.
-- [ ] Timetable list, route detail, stop selection and service filters.
-- [ ] Search and nearest-departure calculation using device local time.
-- [ ] Favorites, import/edit, version history and JSON backup/restore.
+- [x] Integrate the Kotlin parser into the initial native Markdown import workflow.
+- [x] Initial route catalogue, route detail, stop selection and departure list.\n- [ ] Service filters and richer departure-board controls.
+- [x] Basic route/title/stop-name search.\n- [ ] Robust nearest-departure calculation using device local time.
+- [x] Basic route favorites and Markdown import.\n- [ ] Stop favorites, version history and JSON backup/restore.
 - [ ] Native reminders and permission handling.
 - [ ] Decide minimum Android version after dependency compatibility review.
 
