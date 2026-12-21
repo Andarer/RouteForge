@@ -26,7 +26,12 @@ object TimetableParser {
             .trim()
             .ifBlank { "Маршрут $id" }
 
-        val update = lines.firstNotNullOfOrNull { line -> updatePattern.find(line)?.groupValues?.get(1)?.trim() }
+        val update = lines.firstNotNullOfOrNull { line ->
+            updatePattern.find(line)?.groupValues?.get(1)?.trim()
+                ?.replace(Regex("^\\[([^]]+)]\\([^)]*\\)$"), "$1")
+                ?.trim('*', ' ')
+                ?.takeIf { it.isNotBlank() }
+        }
         val stops = mutableListOf<Stop>()
         var currentName: String? = null
         var currentDepartures = mutableListOf<Departure>()
