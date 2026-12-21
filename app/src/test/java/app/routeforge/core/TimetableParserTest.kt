@@ -77,6 +77,23 @@ class TimetableParserTest {
     }
 
     @Test
+    fun preservesNotesContainingTripleHyphens() {
+        val source = """
+            # Расписание маршруту 996: Проверка
+            ## Остановка
+            | Время | Примечание |
+            |-------|-------------|
+            | 08:20 | — рейс --- уточнение |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.isSuccessful)
+        assertEquals("996", result.route!!.id)
+        assertEquals("Проверка", result.route.title)
+        assertEquals("рейс --- уточнение", result.route.stops.single().departures.single().note)
+    }
+
+    @Test
     fun warnsAboutExactDuplicateDepartureRows() {
         val source = """
             # Расписание маршрута 997: Тест
