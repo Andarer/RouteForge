@@ -28,10 +28,16 @@ class MainActivity : Activity() {
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                settings.safeBrowsingEnabled = true
+            }
             isVerticalScrollBarEnabled = false
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    return request?.url?.scheme != "file"
+                    val uri = request?.url ?: return true
+                    // Only bundled app assets may be opened as top-level file URLs.
+                    // Arbitrary file://, content://, intent:// and network navigation stays blocked.
+                    return uri.scheme != "file" || uri.path?.startsWith("/android_asset/") != true
                 }
             }
             webChromeClient = object : WebChromeClient() {
