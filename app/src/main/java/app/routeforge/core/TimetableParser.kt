@@ -50,7 +50,7 @@ object TimetableParser {
                     .replace(Regex("[✉️🛤️🏡🚏✈️]"), "").trim()
                 return@forEachIndexed
             }
-            if (currentName == null || !line.startsWith("|") || Regex("^\\\\|\\\\s*:?-{3,}").containsMatchIn(line)) return@forEachIndexed
+            if (currentName == null || !line.startsWith("|") || Regex("^\\|\\s*:?-{3,}").containsMatchIn(line)) return@forEachIndexed
             val cells = line.split('|').drop(1).dropLastWhile { it.isBlank() }.map { it.trim() }
             if (cells.isEmpty()) return@forEachIndexed
             val timeMatch = timePattern.find(cells[0])
