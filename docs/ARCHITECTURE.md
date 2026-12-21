@@ -43,7 +43,7 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.11.0)
+## Implemented native core (version 1.12.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - A normalized dataset model separates routes, stops, services, trips, ordered stop times and source provenance. `ServiceCalendar.operatingDays = null` means unknown, never "every day".
@@ -72,3 +72,13 @@ A repository may publish `routeforge-manifest.json` with schema version, generat
 
 ## Prototype boundary
 The browser app is a portable prototype. Browser storage/notifications vary by browser and deployment context. Browser timers are not a substitute for Android WorkManager/AlarmManager. Direct file:// storage behavior varies.
+
+
+## SQLite persistence foundation (version 1.12.0)
+
+- `TransitDatabase` creates a normalized SQLite schema for source documents, routes, stops, services, service exceptions, trips and ordered stop times.
+- Foreign keys, uniqueness constraints and indexes protect relationships and common lookups.
+- `replaceDataset` validates the full dataset before opening a transaction, then replaces the snapshot atomically. Invalid data leaves the previous database snapshot untouched.
+- `readDataset` reconstructs the normalized model and preserves unknown calendars as null.
+- Schema upgrades and downgrades fail closed rather than deleting user data. Explicit versioned migrations are required before changing the schema.
+- This database foundation is not yet wired into the passenger UI or legacy WebView import/storage. That migration remains a separate, tested stage.
