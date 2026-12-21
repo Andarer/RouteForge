@@ -28,7 +28,8 @@ Then open `http://localhost:8080/app/`.
 - Home screen shows up to five upcoming departures across saved routes and stops, including the next clock-day entries from the stored table (without asserting that service operates on that date). Route search also returns matching stops with a direct link to the selected stop timetable.
 - Light/dark/system themes and a basic installable PWA shell.
 - Source Markdown documents and architecture/product documentation.
-- Native Android route catalogue, search, stop selection, departure boards, favorites and Markdown import.\n- Native Kotlin timetable models and a deterministic Markdown parser with JVM unit tests.
+- Native Android route catalogue, search, stop selection, departure boards, favorites and Markdown import. 
+- Native Kotlin timetable models and a deterministic Markdown parser with JVM unit tests.
 - Versioned JSON backups with validation and duplicate-route checks.
 - Android 5.0+ minimum compatibility (`minSdk 21`), API 35 target and JVM 17 bytecode.
 
