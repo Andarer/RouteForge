@@ -48,7 +48,7 @@ if app.exists() and asset.exists():
         errors.append("Android bundled HTML is out of sync with app/index.html")
 if app.exists():
     html = app.read_text(encoding="utf-8")
-    for required in ("function validateBackup", "function minutesUntil", "function list()", "stop-result", "application/json", "serviceWorker", "следующий день по таблице", "rid=x.dataset.open", "f.size>5*1024*1024", "total>10000", "favStops", "recentStops", "function rememberStop", "Недавние остановки", "data-stop]:not([data-open])", "id=\"favStop\"", "data-fav-route", "importedAt:new Date().toISOString()", "Дата в источнике:", "неверный формат времени, используйте ЧЧ:ММ"):
+    for required in ("function validateBackup", "function minutesUntil", "function list()", "stop-result", "application/json", "serviceWorker", "следующий день по таблице", "rid=x.dataset.open", "f.size>5*1024*1024", "total>10000", "favStops", "recentStops", "function rememberStop", "Недавние остановки", "data-stop]:not([data-open])", "id=\"favStop\"", "data-fav-route", "importedAt:new Date().toISOString()", "importedAt:String(r.importedAt??'')", "Дата в источнике:", "неверный формат времени, используйте ЧЧ:ММ"):
         if required not in html:
             errors.append(f"App prototype missing expected capability: {required}")
 
