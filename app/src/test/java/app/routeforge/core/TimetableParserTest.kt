@@ -3,6 +3,7 @@ package app.routeforge.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class TimetableParserTest {
@@ -59,5 +60,36 @@ class TimetableParserTest {
 
         val result = TimetableParser.parse(source)
         assertTrue(result.route == null)
+    }
+    @Test
+    fun reportsMalformedTimeInsteadOfSilentlyIgnoringRow() {
+        val source = """
+            # Расписание маршрута 998: Тест
+            ## Остановка
+            | Время |
+            |-------|
+            | 7:5 |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertFalse(result.isSuccessful)
+        assertTrue(result.diagnostics.any { it.level == DiagnosticLevel.ERROR && it.message.contains("ЧЧ:ММ") })
+    }
+
+    @Test
+    fun warnsAboutExactDuplicateDepartureRows() {
+        val source = """
+            # Расписание маршрута 997: Тест
+            ## Остановка
+            | Время | Направление |
+            |-------|-------------|
+            | 08:10 | 1 |
+            | 08:10 | 1 |
+        """.trimIndent()
+
+        val result = TimetableParser.parse(source)
+        assertTrue(result.isSuccessful)
+        assertEquals(2, result.route!!.stops.single().departures.size)
+        assertTrue(result.diagnostics.any { it.level == DiagnosticLevel.WARNING && it.message.contains("Повторяется") })
     }
 }
