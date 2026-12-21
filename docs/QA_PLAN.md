@@ -7,6 +7,8 @@
 - [ ] Kotlin parser unit tests pass for 717, 729 and malformed times.
 - [ ] Debug and release APK assembly succeeds with `minSdk 21` and `targetSdk 35`.
 - [ ] APK artifact upload succeeds.
+- [ ] Markdown import tests reject malformed/out-of-range times and preserve source dates.
+- [ ] Android build and Kotlin tests run on pull requests.
 
 ## Android smoke test
 1. Install the debug APK on Android 5.0+ and a current Android device.
