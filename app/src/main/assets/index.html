@@ -138,7 +138,7 @@ function parse(md,name){
  if(!h)throw Error('Номер маршрута не найден в заголовке');
  let id=h[1];
  if(!/^[\p{L}\d_-]{1,24}$/u.test(id))throw Error('Некорректный номер маршрута');
- let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim();
+ let title=h[0].replace(/^#+\s*/,'').replace(/^🚌\s*/,'').replace(/^(Расписание\s+)?маршрут(?:а|у)?\s*(?:№|#)?\s*\d+\s*[:：-]?\s*/i,'').trim()||'Маршрут '+id;
  if(!title||title.length>160)throw Error('Название маршрута должно содержать не более 160 символов');
  let lines=md.replace(/\r/g,'').split('\n'),stops=[];
  for(let i=0;i<lines.length;i++){
