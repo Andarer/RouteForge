@@ -60,6 +60,8 @@ RouteForge is an offline-first route discovery and journey planning platform. It
 - Keep web prototype and Android-bundled asset byte-identical and validate this in CI.
 
 ### Foundation — current
+- Keep recent stop history locally and validate it during backup restore.
+- Strengthen parser diagnostics for malformed time values and exact duplicate departures.
 - Improve passenger discovery with stop-first search and next-day timetable continuity.
 - Preserve current route 717 and 729 source documents.
 - Stabilize parser and import validation.
