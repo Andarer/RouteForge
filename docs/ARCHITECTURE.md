@@ -43,12 +43,12 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core (version 1.5.0)
+## Implemented native core (version 1.6.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - Deterministic Kotlin Markdown parser for route headings, stop headings and pipe-table schedules.
 - Raw service labels are preserved; the parser does not assign meaning to `1`, `2` or `740`.
-- The WebView prototype stores route and stop favorites locally and includes them in validated JSON backups.
+- The WebView prototype stores route and stop favorites plus the ten most recently opened stops locally and includes them in validated JSON backups.
 - Vehicle annotations in a secondary table cell are retained as notes when prefixed by a dash.
 - JVM unit tests cover the route 717 format, route 729 labels and invalid time values.
 - The current Android screen is still the bundled WebView interface, now using the passenger-first responsive 1.3.0 experience with a five-item upcoming-departure board, stop-name search and next-day table-time handling. Native UI, persistence and parser integration remain planned work.
