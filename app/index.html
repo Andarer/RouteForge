@@ -7,7 +7,7 @@
 <meta name="description" content="Офлайн-справочник расписаний общественного транспорта.">
 <link rel="manifest" href="manifest.webmanifest">
 <title>RouteForge — расписание транспорта</title>
-<!-- RouteForge 1.7.0: recent stops, resilient offline navigation and validated local history. -->
+<!-- RouteForge 1.8.0: strict timetable import and preserved source-date provenance. -->
 <style>
 :root{--bg:#f3f6f3;--surface:#fff;--surface2:#eaf1ec;--text:#17251d;--muted:#66776d;--line:#dce6de;--brand:#176b45;--brand2:#e0f2e7;--shadow:0 8px 24px #173c2810}
 html[data-theme=dark]{--bg:#101a15;--surface:#19271f;--surface2:#23352a;--text:#e9f2eb;--muted:#a8b8ac;--line:#34493b;--brand:#77d5a3;--brand2:#284b38;--shadow:0 8px 24px #0004}
@@ -186,7 +186,7 @@ function validateBackup(x){
    if(!entries.length)throw Error('Остановка без времени отправления');
    return{name:String(st.name).trim(),entries};
   });
-  return{id,title,updated:String(r.updated??'Не указано').slice(0,40),warning:String(r.warning??'').slice(0,500),source:String(r.source??'').slice(0,180),stops};
+  return{id,title,updated:String(r.updated??'Не указано').slice(0,40),importedAt:String(r.importedAt??'').slice(0,40),warning:String(r.warning??'').slice(0,500),source:String(r.source??'').slice(0,180),stops};
  });
  const ids=new Set(routes.map(r=>r.id));
  const validStopKeys=new Set(routes.flatMap(r=>r.stops.map(s=>stopKey(r,s))));return{schemaVersion:1,routes,favs:Array.isArray(x.favs)?[...new Set(x.favs.map(String).filter(id=>ids.has(id)))]:[],favStops:Array.isArray(x.favStops)?[...new Set(x.favStops.map(String).filter(k=>validStopKeys.has(k)))]:[],recentStops:Array.isArray(x.recentStops)?[...new Set(x.recentStops.map(String).filter(k=>validStopKeys.has(k)))].slice(0,10):[],theme:['light','dark','system'].includes(x.theme)?x.theme:'light'};
