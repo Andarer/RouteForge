@@ -26,8 +26,8 @@ class TransitDatasetTest {
             TransitTrip(
                 "trip-1", "r-1", "weekday",
                 listOf(
-                    TransitStopTime("s-1", 1, departure, "08:10:00"),
-                    TransitStopTime("s-2", 2, "08:30:00")
+                    TransitStopTime("s-1", 1, departure, if (departure.startsWith("25:")) "25:10:00" else "08:10:00"),
+                    TransitStopTime("s-2", 2, if (departure.startsWith("25:")) "25:30:00" else "08:30:00")
                 )
             )
         )
