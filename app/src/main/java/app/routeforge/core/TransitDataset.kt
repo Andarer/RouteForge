@@ -133,6 +133,7 @@ object DatasetValidator {
             if (trip.serviceId !in serviceIds) error("$path.serviceId", "Отсутствует календарь ${trip.serviceId}")
             if (trip.stopTimes.isEmpty()) error("$path.stopTimes", "У рейса нет остановок")
             var previousSequence: Int? = null
+            var previousDepartureTime: String? = null
             trip.stopTimes.forEachIndexed { stopIndex, stopTime ->
                 val stopPath = "$path.stopTimes[$stopIndex]"
                 if (stopTime.stopId !in stopIds) error("$stopPath.stopId", "Не найдена остановка ${stopTime.stopId}")
@@ -145,9 +146,20 @@ object DatasetValidator {
                 stopTime.arrivalTime?.let {
                     if (!isValidGtfsTime(it)) error("$stopPath.arrivalTime", "Некорректное время прибытия")
                     else if (isValidGtfsTime(stopTime.departureTime) && compareGtfsTime(it, stopTime.departureTime) > 0) {
-                        warning("$stopPath.arrivalTime", "Прибытие позже отправления на той же остановке")
+                        error("$stopPath.arrivalTime", "Прибытие позже отправления на той же остановке")
                     }
                 }
+                if (previousDepartureTime != null && isValidGtfsTime(stopTime.departureTime) &&
+                    compareGtfsTime(stopTime.departureTime, previousDepartureTime!!) < 0
+                ) {
+                    error("$stopPath.departureTime", "Время отправления раньше предыдущей остановки")
+                }
+                if (previousDepartureTime != null && stopTime.arrivalTime != null &&
+                    isValidGtfsTime(stopTime.arrivalTime) && compareGtfsTime(stopTime.arrivalTime, previousDepartureTime!!) < 0
+                ) {
+                    error("$stopPath.arrivalTime", "Время прибытия раньше отправления на предыдущей остановке")
+                }
+                if (isValidGtfsTime(stopTime.departureTime)) previousDepartureTime = stopTime.departureTime
             }
         }
         if (dataset.routes.isEmpty()) warning("routes", "Набор данных не содержит маршрутов")
@@ -165,6 +177,10 @@ object DatasetValidator {
         if (end != null && !isValidIsoDate(end)) error("$path.calendar.endDate", "Ожидается корректная дата ГГГГ-ММ-ДД")
         if (start != null && end != null && isValidIsoDate(start) && isValidIsoDate(end) && start > end) {
             error("$path.calendar", "Дата начала периода позже даты окончания")
+        }
+        val duplicateExceptionDates = calendar.exceptions.groupBy { it.date }.filterValues { it.size > 1 }.keys
+        duplicateExceptionDates.forEach {
+            error("$path.calendar.exceptions", "Повторяется дата исключения: $it")
         }
         calendar.exceptions.forEachIndexed { index, exception ->
             if (!isValidIsoDate(exception.date)) error("$path.calendar.exceptions[$index].date", "Некорректная дата исключения")
