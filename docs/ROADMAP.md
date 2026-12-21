@@ -8,7 +8,7 @@
 ## Phase 1 — stabilize web prototype
 - [x] Add offline Android WebView wrapper with file import support.
 - [x] Add Android launcher icon and minimum Android 5.0 target.
-- [x] Harden JSON restore validation, timetable input checks and WebView navigation.
+- [x] Harden JSON restore validation, timetable input checks and WebView navigation.\n- [x] Escape imported service labels at every HTML rendering boundary.\n- [x] Roll back in-memory changes when local storage writes fail; make import and restore transactional.
 - [x] Add CI checks for Android asset parity and Gradle/AGP compatibility.
 - [ ] Test navigation and route views on Android Chromium and desktop.
 - [x] Add Kotlin parser fixtures for both route formats and malformed time input.
