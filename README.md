@@ -4,7 +4,7 @@ Offline-first transport timetable for Android and the web.
 
 RouteForge converts human-maintained Markdown timetable documents into searchable route, stop and departure data. It is designed to remain useful without mobile connectivity.
 
-> Current stage: **1.14.0 — SQLite-backed native imports and refreshed native UI**. The APK launcher now uses native Kotlin Views; WebView is not used as the primary Android renderer. The HTML/PWA remains an independent web client. Native Markdown imports are stored in SQLite. The first launch migrates valid legacy Markdown records from private SharedPreferences; normalized trip/calendar records remain separate until verified source semantics are available.
+> Current stage: **1.15.0 — SQLite-backed native imports and refreshed native UI**. The APK launcher now uses native Kotlin Views; WebView is not used as the primary Android renderer. The HTML/PWA remains an independent web client. Native Markdown imports are stored in SQLite. The first launch migrates valid legacy Markdown records from private SharedPreferences; normalized trip/calendar records remain separate until verified source semantics are available.
 
 ## Run
 

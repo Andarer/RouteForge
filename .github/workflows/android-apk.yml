@@ -86,7 +86,7 @@ jobs:
             test -s "$apk"
             echo "--- $apk"
             "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$apk"
-            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -F "package: name='app.routeforge' versionCode='17' versionName='1.14.0'"
+            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -F "package: name='app.routeforge' versionCode='18' versionName='1.15.0'"
             sha256sum "$apk"
           done
           DEBUG_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$DEBUG_APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
@@ -95,10 +95,15 @@ jobs:
           test "$DEBUG_CERT" = "$RELEASE_CERT"
       - name: Android emulator install and update smoke test
         uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 35
+          api-level: 30
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: true
           script: |
             set -euo pipefail
             timeout 90s adb install app/build/outputs/apk/debug/app-debug.apk
@@ -120,7 +125,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: RouteForge-Android-1.14.0
+          name: RouteForge-Android-1.15.0
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
