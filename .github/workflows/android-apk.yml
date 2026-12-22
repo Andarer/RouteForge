@@ -86,6 +86,30 @@ jobs:
           RELEASE_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$RELEASE_APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
           test -n "$DEBUG_CERT"
           test "$DEBUG_CERT" = "$RELEASE_CERT"
+      - name: Android emulator install and update smoke test
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            set -euo pipefail
+            timeout 90s adb install app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n app.routeforge/.MainActivity
+            sleep 5
+            adb shell pidof app.routeforge
+            timeout 90s adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell am force-stop app.routeforge
+            adb shell am start -n app.routeforge/.MainActivity
+            sleep 5
+            adb shell pidof app.routeforge
+            adb uninstall app.routeforge
+            timeout 90s adb install app/build/outputs/apk/release/app-release.apk
+            timeout 90s adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop app.routeforge
+            adb shell am start -n app.routeforge/.MainActivity
+            sleep 5
+            adb shell pidof app.routeforge
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:

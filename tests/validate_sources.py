@@ -96,6 +96,8 @@ if android_workflow.exists():
         errors.append("Android CI must compare Debug and Release signing certificates")
     if "apksigner" not in android_ci:
         errors.append("Android CI must verify APK signatures before publishing")
+    if "android-emulator-runner" not in android_ci or "adb install -r" not in android_ci:
+        errors.append("Android CI must smoke-test fresh installs and Debug/Release updates on an emulator")
 if (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").exists():
     manifest = (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
     if 'android:usesCleartextTraffic="false"' not in manifest:
