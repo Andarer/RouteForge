@@ -23,7 +23,8 @@
 - [x] Add deterministic dataset integrity validation and JVM tests.
 - [x] Native SQLite schema and transactional dataset repository foundation (API 21 compatible).
 - [ ] Add explicit database migration framework and instrumented migration/rollback tests.
-- [ ] Connect validated imports to SQLite and preserve existing WebView data during one-time migration.
+- [x] Persist native Markdown imports in SQLite with a non-destructive v1→v2 migration.
+- [ ] Add user-facing export/restore and migration of historical WebView localStorage backups.
 - [x] Add Kotlin Markdown parser with domain models and JVM unit tests.
 - [x] Integrate the Kotlin parser into the initial native Markdown import workflow.
 - [x] Initial route catalogue, route detail, stop selection and departure list.\n- [ ] Service filters and richer departure-board controls.
@@ -43,3 +44,11 @@
 - [ ] Optional stop coordinates and map display.
 - [ ] Transfer search only when stop graph and journey times are sourced.
 - [ ] Community timetable contributions and review workflow.
+
+
+## Phase 2.1 — native storage and UX (1.14.0)
+- [x] Store imported Markdown in SQLite and reload it on startup.
+- [x] Add safe SQLite schema v1→v2 migration for imported source documents.
+- [x] Refresh the native home screen with a branded header and rounded route cards.
+- [ ] Add persistent stop favorites, recent stops and backup/restore.
+- [ ] Complete SQLite instrumentation tests and physical-device accessibility checks.
