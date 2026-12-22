@@ -49,10 +49,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
           for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
+            test -f "$apk"
             echo "--- $apk"
-            apksigner verify --verbose --print-certs "$apk"
-            aapt dump badging "$apk" | grep -E "^(package:|application-label:)"
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$apk"
+            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -E "^(package:|application-label:)"
             sha256sum "$apk"
           done
       - name: Upload APKs
