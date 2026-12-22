@@ -41,10 +41,31 @@ jobs:
         run: python tests/validate_sources.py
       - name: Validate application JavaScript syntax
         run: python tests/check_app_js.py
+      - name: Configure persistent APK signing key
+        env:
+          ROUTEFORGE_KEYSTORE_BASE64: ${{ secrets.ROUTEFORGE_KEYSTORE_BASE64 }}
+          ROUTEFORGE_KEYSTORE_PASSWORD: ${{ secrets.ROUTEFORGE_KEYSTORE_PASSWORD }}
+          ROUTEFORGE_KEY_ALIAS: ${{ secrets.ROUTEFORGE_KEY_ALIAS }}
+          ROUTEFORGE_KEY_PASSWORD: ${{ secrets.ROUTEFORGE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ROUTEFORGE_KEYSTORE_BASE64" || -z "$ROUTEFORGE_KEYSTORE_PASSWORD" || -z "$ROUTEFORGE_KEY_ALIAS" || -z "$ROUTEFORGE_KEY_PASSWORD" ]]; then
+            echo "::error::Persistent signing is not configured. Add the four ROUTEFORGE_* signing secrets in repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/routeforge-signing"
+          echo "$ROUTEFORGE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/routeforge-signing/routeforge.jks"
+          test -s "$RUNNER_TEMP/routeforge-signing/routeforge.jks"
+          keytool -list -keystore "$RUNNER_TEMP/routeforge-signing/routeforge.jks" -storepass "$ROUTEFORGE_KEYSTORE_PASSWORD" -alias "$ROUTEFORGE_KEY_ALIAS" >/dev/null
+          echo "ROUTEFORGE_STORE_FILE=$RUNNER_TEMP/routeforge-signing/routeforge.jks" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_STORE_PASSWORD=$ROUTEFORGE_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_KEY_ALIAS=$ROUTEFORGE_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_KEY_PASSWORD=$ROUTEFORGE_KEY_PASSWORD" >> "$GITHUB_ENV"
       - name: Run Android lint
         run: gradle lintDebug --no-daemon
       - name: Run Kotlin tests and build APKs
-        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon -Prouteforge.keystore="$ROUTEFORGE_STORE_FILE" -Prouteforge.storePassword="$ROUTEFORGE_STORE_PASSWORD" -Prouteforge.keyAlias="$ROUTEFORGE_KEY_ALIAS" -Prouteforge.keyPassword="$ROUTEFORGE_KEY_PASSWORD"
       - name: Verify APK package, version and signatures
         shell: bash
         run: |
@@ -52,13 +73,19 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -x "$BUILD_TOOLS/apksigner"
           test -x "$BUILD_TOOLS/aapt"
-          for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
-            test -f "$apk"
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          for apk in "$DEBUG_APK" "$RELEASE_APK"; do
+            test -s "$apk"
             echo "--- $apk"
             "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$apk"
-            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -E "^(package:|application-label:)"
+            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -F "package: name='app.routeforge' versionCode='17' versionName='1.14.0'"
             sha256sum "$apk"
           done
+          DEBUG_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$DEBUG_APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+          RELEASE_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$RELEASE_APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+          test -n "$DEBUG_CERT"
+          test "$DEBUG_CERT" = "$RELEASE_CERT"
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
