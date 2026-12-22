@@ -89,6 +89,13 @@ if android_workflow.exists():
         errors.append("Android CI must run Kotlin unit tests before assembling APKs")
     if "lintDebug" not in android_ci:
         errors.append("Android CI must run Android lint before assembling APKs")
+    for secret in ("ROUTEFORGE_KEYSTORE_BASE64", "ROUTEFORGE_KEYSTORE_PASSWORD", "ROUTEFORGE_KEY_ALIAS", "ROUTEFORGE_KEY_PASSWORD"):
+        if secret not in android_ci:
+            errors.append(f"Android CI must require persistent signing secret: {secret}")
+    if "DEBUG_CERT" not in android_ci or "RELEASE_CERT" not in android_ci:
+        errors.append("Android CI must compare Debug and Release signing certificates")
+    if "apksigner" not in android_ci:
+        errors.append("Android CI must verify APK signatures before publishing")
 if (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").exists():
     manifest = (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
     if 'android:usesCleartextTraffic="false"' not in manifest:
