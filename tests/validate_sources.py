@@ -91,7 +91,9 @@ if android_workflow.exists():
         errors.append("Android CI must run Android lint before assembling APKs")
     for secret in ("ROUTEFORGE_KEYSTORE_BASE64", "ROUTEFORGE_KEYSTORE_PASSWORD", "ROUTEFORGE_KEY_ALIAS", "ROUTEFORGE_KEY_PASSWORD"):
         if secret not in android_ci:
-            errors.append(f"Android CI must require persistent signing secret: {secret}")
+            errors.append(f"Android CI must support persistent signing secret: {secret}")
+    if "keytool -genkeypair" not in android_ci or "temporary CI key" not in android_ci:
+        errors.append("Android CI must provide an explicit temporary signing fallback for test builds")
     if "DEBUG_CERT" not in android_ci or "RELEASE_CERT" not in android_ci:
         errors.append("Android CI must compare Debug and Release signing certificates")
     if "apksigner" not in android_ci:

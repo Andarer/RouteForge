@@ -50,18 +50,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$ROUTEFORGE_KEYSTORE_BASE64" || -z "$ROUTEFORGE_KEYSTORE_PASSWORD" || -z "$ROUTEFORGE_KEY_ALIAS" || -z "$ROUTEFORGE_KEY_PASSWORD" ]]; then
-            echo "::error::Persistent signing is not configured. Add the four ROUTEFORGE_* signing secrets in repository Settings > Secrets and variables > Actions."
-            exit 1
-          fi
           mkdir -p "$RUNNER_TEMP/routeforge-signing"
-          echo "$ROUTEFORGE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/routeforge-signing/routeforge.jks"
-          test -s "$RUNNER_TEMP/routeforge-signing/routeforge.jks"
-          keytool -list -keystore "$RUNNER_TEMP/routeforge-signing/routeforge.jks" -storepass "$ROUTEFORGE_KEYSTORE_PASSWORD" -alias "$ROUTEFORGE_KEY_ALIAS" >/dev/null
+          if [[ -n "$ROUTEFORGE_KEYSTORE_BASE64" && -n "$ROUTEFORGE_KEYSTORE_PASSWORD" && -n "$ROUTEFORGE_KEY_ALIAS" && -n "$ROUTEFORGE_KEY_PASSWORD" ]]; then
+            echo "$ROUTEFORGE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/routeforge-signing/routeforge.jks"
+            STORE_PASSWORD="$ROUTEFORGE_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$ROUTEFORGE_KEY_ALIAS"
+            KEY_PASSWORD="$ROUTEFORGE_KEY_PASSWORD"
+            echo "::notice::Using repository's persistent APK signing key."
+          else
+            keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/routeforge-signing/routeforge.jks" -storepass routeforge-ci-temporary -keypass routeforge-ci-temporary -alias routeforge-ci -keyalg RSA -keysize 2048 -validity 30 -dname "CN=RouteForge CI Temporary,O=Andarer,C=UA"
+            STORE_PASSWORD=routeforge-ci-temporary
+            KEY_ALIAS=routeforge-ci
+            KEY_PASSWORD=routeforge-ci-temporary
+            echo "::warning::Using a temporary CI key. APKs are installable and Debug/Release match within this run, but cannot update APKs from another run. Configure all four ROUTEFORGE_* Actions secrets for stable updates."
+          fi
+          keytool -list -keystore "$RUNNER_TEMP/routeforge-signing/routeforge.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "ROUTEFORGE_STORE_FILE=$RUNNER_TEMP/routeforge-signing/routeforge.jks" >> "$GITHUB_ENV"
-          echo "ROUTEFORGE_STORE_PASSWORD=$ROUTEFORGE_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "ROUTEFORGE_KEY_ALIAS=$ROUTEFORGE_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "ROUTEFORGE_KEY_PASSWORD=$ROUTEFORGE_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ROUTEFORGE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
       - name: Run Android lint
         run: gradle lintDebug --no-daemon
       - name: Run Kotlin tests and build APKs

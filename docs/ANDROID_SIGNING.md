@@ -34,6 +34,6 @@ Never paste passwords or the private keystore into chat, issues, commits or publ
 
 - Debug and Release use the same signing config.
 - CI verifies package ID `app.routeforge`, versionCode/name, signatures, equal certificate SHA-256 fingerprints and APK SHA-256 hashes.
-- CI refuses to publish APK artifacts if signing secrets are missing or validation fails.
+- If signing secrets are absent, CI generates a temporary key for that run. Those APKs install and share one certificate within the run, but a later run gets a different certificate. Configure all four secrets for persistent update compatibility.
 - Back up the keystore. APKs signed by a different key cannot update an existing installation; uninstalling loses app-private data.
 - These are sideloaded APKs. Google Play distribution is separate and requires Play Console and its app-signing flow.
