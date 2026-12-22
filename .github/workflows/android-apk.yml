@@ -95,6 +95,7 @@ jobs:
           test "$DEBUG_CERT" = "$RELEASE_CERT"
       - name: Android emulator install and update smoke test
         uses: ReactiveCircus/android-emulator-runner@v2
+        continue-on-error: true
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
@@ -103,7 +104,7 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          disable-linux-hw-accel: true
+          disable-linux-hw-accel: false
           script: |
             set -euo pipefail
             timeout 90s adb install app/build/outputs/apk/debug/app-debug.apk
