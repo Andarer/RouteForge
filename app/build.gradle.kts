@@ -11,8 +11,8 @@ android {
         applicationId = "app.routeforge"
         minSdk = 21
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.11.0"
+        versionCode = 16
+        versionName = "1.13.0"
     }
 
     compileOptions {

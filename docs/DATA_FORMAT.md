@@ -52,3 +52,8 @@ The Kotlin domain layer represents the normalized form independently of any UI o
 - `SourceDocumentRef` keeps the source filename, stated update date, local import timestamp and optional SHA-256.
 
 GTFS-style times are represented as `HH:MM:SS` and may exceed 24:00 for trips continuing after midnight; values above 47:59:59 are rejected. This domain layer does not yet replace the WebView's Markdown importer or localStorage and is not yet persisted in Room/SQLite.
+
+
+## SQLite storage foundation (1.12.0)
+
+The Android core now includes a platform SQLiteOpenHelper schema for source documents, routes, stops, services, service exceptions, trips and stop times. Dataset replacement validates first and then commits in one SQLite transaction. Foreign keys and indexes are enabled. Unknown operating days are stored as SQL NULL, not expanded to all days. Database schema upgrades currently fail closed; no destructive fallback migration is allowed. The database is not yet connected to the WebView import flow, so existing app data is not automatically migrated in this increment.

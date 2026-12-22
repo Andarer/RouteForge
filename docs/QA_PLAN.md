@@ -6,6 +6,9 @@
 - [ ] Backup validator and version marker are present.
 - [ ] Kotlin parser unit tests pass for 717, 729 and malformed times.
 - [x] Native dataset validator tests cover duplicate IDs, orphan references, ordered stops, calendar dates/exceptions, coordinates, source hash format and GTFS times beyond midnight.
+- [ ] SQLite round-trip tests cover source metadata, normalized entities, exceptions and stop-time ordering.
+- [ ] SQLite invalid replacement and constraint-failure tests prove transaction rollback.
+- [ ] Database migration and API 21 instrumented tests pass before UI cutover.
 - [ ] Debug and release APK assembly succeeds with `minSdk 21` and `targetSdk 35`.
 - [ ] APK artifact upload succeeds.
 - [ ] Markdown import tests reject malformed/out-of-range times, preserve annotations, and extract linked source dates.
