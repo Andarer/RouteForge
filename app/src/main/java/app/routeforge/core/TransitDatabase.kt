@@ -9,8 +9,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * Local persistence for the normalized transit model.
  *
  * Dataset replacement is atomic: validation happens before the transaction, then the
- * previous snapshot is replaced as one unit. Raw Markdown imports are stored separately
- * because the parser does not establish verified trip/calendar relationships.
+ * previous snapshot is replaced as one unit. The class is deliberately not wired to
+ * the legacy WebView store yet; that migration requires an explicit import/rollback flow.
  */
 class TransitDatabase(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -88,45 +88,11 @@ class TransitDatabase(context: Context) :
         """.trimIndent())
         db.execSQL("CREATE INDEX idx_stop_times_stop ON stop_times(stop_id)")
         db.execSQL("CREATE INDEX idx_trips_route ON trips(route_id)")
-        createImportedDocumentsTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2 && newVersion >= 2) createImportedDocumentsTable(db)
-        if (newVersion > 2) throw IllegalStateException("No safe migration to database $newVersion")
-    }
-
-    private fun createImportedDocumentsTable(db: SQLiteDatabase) {
-        db.execSQL("""
-            CREATE TABLE IF NOT EXISTS imported_documents (
-                route_id TEXT PRIMARY KEY NOT NULL,
-                source_name TEXT NOT NULL,
-                imported_at_epoch_millis INTEGER NOT NULL,
-                markdown TEXT NOT NULL CHECK (length(markdown) <= 5242880)
-            )
-        """.trimIndent())
-    }
-
-    @Synchronized
-    fun saveImportedDocument(routeId: String, sourceName: String, markdown: String) {
-        require(routeId.matches(Regex("[A-Za-z0-9_-]{1,32}"))) { "Invalid route ID" }
-        require(sourceName.isNotBlank() && sourceName.length <= 255) { "Invalid source filename" }
-        require(markdown.toByteArray(Charsets.UTF_8).size <= 5 * 1024 * 1024) { "Markdown exceeds 5 MB" }
-        writableDatabase.insertWithOnConflict("imported_documents", null, ContentValues().apply {
-            put("route_id", routeId)
-            put("source_name", sourceName)
-            put("imported_at_epoch_millis", System.currentTimeMillis())
-            put("markdown", markdown)
-        }, SQLiteDatabase.CONFLICT_REPLACE)
-    }
-
-    @Synchronized
-    fun readImportedDocuments(): List<String> {
-        val documents = mutableListOf<String>()
-        readableDatabase.rawQuery("SELECT markdown FROM imported_documents ORDER BY route_id", null).use { cursor ->
-            while (cursor.moveToNext()) documents += cursor.getString(0)
-        }
-        return documents
+        // Never silently drop timetable data. Future schema changes must add explicit migrations.
+        throw IllegalStateException("No safe migration from database $oldVersion to $newVersion")
     }
 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -291,6 +257,6 @@ class TransitDatabase(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "routeforge.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 1
     }
 }

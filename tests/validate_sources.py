@@ -78,7 +78,7 @@ for path in (parser, models, parser_test):
 gradle_file = ROOT / "app" / "build.gradle.kts"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    for required in ('versionCode = 17', 'versionName = "1.14.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+    for required in ('versionCode = 16', 'versionName = "1.13.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
         if required not in gradle:
             errors.append(f"Android Gradle config missing: {required}")
 
@@ -100,7 +100,7 @@ if main_activity.exists():
     activity = main_activity.read_text(encoding="utf-8")
     if "WebView" in activity or "android.webkit" in activity:
         errors.append("Primary Android activity must not use WebView")
-    if "TimetableParser.parse" not in activity or "ACTION_OPEN_DOCUMENT" not in activity or "saveImportedDocument" not in activity:
+    if "TimetableParser.parse" not in activity or "ACTION_OPEN_DOCUMENT" not in activity:
         errors.append("Native timetable parsing and document import must be available")
     for asset_name in ("717-novomoskovsk-novoselivka.md", "729-orlovshchyna-novomoskovsk.md"):
         if not (ROOT / "app" / "src" / "main" / "assets" / "schedules" / asset_name).exists():
