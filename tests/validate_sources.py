@@ -113,6 +113,8 @@ if main_activity.exists():
         errors.append("Primary Android activity must not use WebView")
     if "TimetableParser.parse" not in activity or "ACTION_OPEN_DOCUMENT" not in activity:
         errors.append("Native timetable parsing and document import must be available")
+    if "openRouteFromSearch(r,q)" not in activity or "selectedStop=selectedStop.coerceIn(r.stops.indices)" not in activity:
+        errors.append("Native search must preserve the matching or remembered stop when opening a route")
     for asset_name in ("717-novomoskovsk-novoselivka.md", "729-orlovshchyna-novomoskovsk.md"):
         if not (ROOT / "app" / "src" / "main" / "assets" / "schedules" / asset_name).exists():
             errors.append(f"Missing bundled native timetable asset: {asset_name}")
