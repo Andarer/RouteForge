@@ -11,8 +11,8 @@ android {
         applicationId = "app.routeforge"
         minSdk = 21
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.13.0"
+        versionCode = 18
+        versionName = "1.15.0"
     }
 
     compileOptions {
@@ -28,9 +28,25 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    signingConfigs {
+        create("routeForge") {
+            val keystorePath = providers.gradleProperty("routeforge.keystore").orNull
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = providers.gradleProperty("routeforge.storePassword").orNull
+                keyAlias = providers.gradleProperty("routeforge.keyAlias").orNull
+                keyPassword = providers.gradleProperty("routeforge.keyPassword").orNull
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("routeForge")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("routeForge")
         }
     }
 }

@@ -43,7 +43,7 @@ Do not force a 729 service label into a direction enum: preserve raw labels (`1`
 7. Return structured diagnostics: errors, warnings, ignored lines and source offsets.
 8. Never infer weekdays, arrival times, fares, intermediate stops or coordinates.
 
-## Implemented native core and passenger UI (version 1.13.0)
+## Implemented native core and passenger UI (version 1.14.0)
 
 - `app.routeforge.core.Route`, `Stop`, `Departure` and parse diagnostic models.
 - A normalized dataset model separates routes, stops, services, trips, ordered stop times and source provenance. `ServiceCalendar.operatingDays = null` means unknown, never "every day".

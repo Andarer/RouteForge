@@ -78,7 +78,7 @@ for path in (parser, models, parser_test):
 gradle_file = ROOT / "app" / "build.gradle.kts"
 if gradle_file.exists():
     gradle = gradle_file.read_text(encoding="utf-8")
-    for required in ('versionCode = 16', 'versionName = "1.13.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
+    for required in ('versionCode = 18', 'versionName = "1.15.0"', 'targetSdk = 35', 'jvmTarget = "17"', 'testImplementation("junit:junit:4.13.2")'):
         if required not in gradle:
             errors.append(f"Android Gradle config missing: {required}")
 
@@ -89,6 +89,17 @@ if android_workflow.exists():
         errors.append("Android CI must run Kotlin unit tests before assembling APKs")
     if "lintDebug" not in android_ci:
         errors.append("Android CI must run Android lint before assembling APKs")
+    for secret in ("ROUTEFORGE_KEYSTORE_BASE64", "ROUTEFORGE_KEYSTORE_PASSWORD", "ROUTEFORGE_KEY_ALIAS", "ROUTEFORGE_KEY_PASSWORD"):
+        if secret not in android_ci:
+            errors.append(f"Android CI must support persistent signing secret: {secret}")
+    if "keytool -genkeypair" not in android_ci or "temporary CI key" not in android_ci:
+        errors.append("Android CI must provide an explicit temporary signing fallback for test builds")
+    if "DEBUG_CERT" not in android_ci or "RELEASE_CERT" not in android_ci:
+        errors.append("Android CI must compare Debug and Release signing certificates")
+    if "apksigner" not in android_ci:
+        errors.append("Android CI must verify APK signatures before publishing")
+    if "android-emulator-runner" not in android_ci or "adb install -r" not in android_ci:
+        errors.append("Android CI must smoke-test fresh installs and Debug/Release updates on an emulator")
 if (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").exists():
     manifest = (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
     if 'android:usesCleartextTraffic="false"' not in manifest:
@@ -102,6 +113,8 @@ if main_activity.exists():
         errors.append("Primary Android activity must not use WebView")
     if "TimetableParser.parse" not in activity or "ACTION_OPEN_DOCUMENT" not in activity:
         errors.append("Native timetable parsing and document import must be available")
+    if "openRouteFromSearch(r,q)" not in activity or "selectedStop=selectedStop.coerceIn(r.stops.indices)" not in activity:
+        errors.append("Native search must preserve the matching or remembered stop when opening a route")
     for asset_name in ("717-novomoskovsk-novoselivka.md", "729-orlovshchyna-novomoskovsk.md"):
         if not (ROOT / "app" / "src" / "main" / "assets" / "schedules" / asset_name).exists():
             errors.append(f"Missing bundled native timetable asset: {asset_name}")
